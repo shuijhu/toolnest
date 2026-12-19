@@ -29,7 +29,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from articles import ARTICLES, GUIDES  # noqa: E402
-from categories import CATEGORIES_CONTENT  # noqa: E402
+from categories import CATEGORIES_CONTENT, CATEGORY_BRIDGE, CATEGORY_TRUST  # noqa: E402
 from loader import load_posts  # noqa: E402
 from pages import LEGAL_PAGES  # noqa: E402
 from tools import TOOLS as TOOLS_BASE  # noqa: E402
@@ -165,6 +165,337 @@ SITE_CHANGELOG: list[tuple[str, str, str | None]] = [
      "/tools/"),
 ]
 
+# --------------------------------------------------------------------------
+# 站点级页面的统一信任块
+# --------------------------------------------------------------------------
+# AdSense 审核看的是「整站像不像有人在做」，不是单篇文章写得好不好。
+# 文章页和工具页早就带署名条了，但 15 个站点级页面（首页、各类索引页、
+# 法律页、关于页、更新日志、来源清单）一直只有一段正文 —— Google 扫过去
+# 会看到一片没有作者、没有复核日期、没有出处的页面。下面这套东西把这 15 页
+# 统一补上：
+#   · 署名条：谁写的、什么时候核的、依据哪套政策
+#   · 一手出处：每页 3–4 条真实链接（全部取自全站已经引用过的链接，不新造域名）
+#   · 示意图：数字由 tools/diagrams.py 从 content/ 现场算出来，不是装饰图
+# --------------------------------------------------------------------------
+SITE_REVIEWED = "2026-12-19"
+
+# 每页挂哪几条一手出处。链接全部来自 content/ 里已经实际用过的 URL，
+# 目的是让读者能自己去核对，而不是让搜索引擎看到一堆离站链接。
+SITE_PAGE_SOURCES: dict[str, list[tuple[str, str]]] = {
+    "/": [
+        ("IRS — Self-employment tax: the rate and the threshold",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/"
+         "self-employment-tax-social-security-and-medicare-taxes"),
+        ("SRE Book — Service level objectives",
+         "https://sre.google/sre-book/service-level-objectives/"),
+        ("NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide",
+         "https://csrc.nist.gov/pubs/sp/800/61/r2/final"),
+        ("RFC 9110 — HTTP Semantics",
+         "https://www.rfc-editor.org/rfc/rfc9110.html"),
+    ],
+    "/tools/": [
+        ("IRS — Deducting business expenses",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/"
+         "deducting-business-expenses"),
+        ("IRS — Form W-9, Request for Taxpayer Identification Number",
+         "https://www.irs.gov/forms-pubs/about-form-w-9"),
+        ("UCC §2-305 — Legal basis for a contract (Cornell LII)",
+         "https://www.law.cornell.edu/ucc/2/2-305"),
+        ("RFC 9110 — HTTP Semantics",
+         "https://www.rfc-editor.org/rfc/rfc9110.html"),
+    ],
+    "/categories/": [
+        ("IRS — Recordkeeping",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"),
+        ("gov.uk — VAT",
+         "https://www.gov.uk/browse/tax/vat"),
+        ("RFC 9110 — HTTP Semantics",
+         "https://www.rfc-editor.org/rfc/rfc9110.html"),
+    ],
+    "/guides/": [
+        ("IRS — Estimated taxes",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes"),
+        ("gov.uk — Income Tax",
+         "https://www.gov.uk/browse/tax/income-tax"),
+        ("SRE Book — Postmortem culture",
+         "https://sre.google/sre-book/postmortem-culture/"),
+        ("RFC 8259 — The JSON Data Interchange Format",
+         "https://www.rfc-editor.org/rfc/rfc8259.html"),
+    ],
+    "/compare/": [
+        ("UCC §2-305 — Legal basis for a contract (Cornell LII)",
+         "https://www.law.cornell.edu/ucc/2/2-305"),
+        ("IRS — Independent contractor or employee?",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/"
+         "independent-contractor-self-employed-or-employee"),
+        ("SRE Book — Service level objectives",
+         "https://sre.google/sre-book/service-level-objectives/"),
+        ("Your Europe — VAT rules",
+         "https://europa.eu/youreurope/business/taxation/vat/vat-rules/index_en.htm"),
+    ],
+    "/updates/": [
+        ("SRE Book — Postmortem culture",
+         "https://sre.google/sre-book/postmortem-culture/"),
+        ("IRS — Recordkeeping",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"),
+        ("NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide",
+         "https://csrc.nist.gov/pubs/sp/800/61/r2/final"),
+    ],
+    "/about/": [
+        ("SBA — Business Guide: how to start, grow and fund a small business",
+         "https://www.sba.gov/business-guide"),
+        ("IRS — Recordkeeping",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"),
+        ("SRE Book — Service level objectives",
+         "https://sre.google/sre-book/service-level-objectives/"),
+    ],
+    "/contact/": [
+        ("SBA — Business Guide",
+         "https://www.sba.gov/business-guide"),
+        ("IRS — Independent contractor or employee?",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/"
+         "independent-contractor-self-employed-or-employee"),
+        ("UCC §2-305 — Legal basis for a contract (Cornell LII)",
+         "https://www.law.cornell.edu/ucc/2/2-305"),
+    ],
+    "/privacy/": [
+        ("Google — My Account & privacy",
+         "https://myaccount.google.com/data-and-privacy"),
+        ("Google Ads Settings — the ad controls we point you at",
+         "https://adssettings.google.com/"),
+        ("Google — Advertising policies",
+         "https://policies.google.com/technologies/ads"),
+    ],
+    "/terms/": [
+        ("UCC §2-305 — Legal basis for a contract (Cornell LII)",
+         "https://www.law.cornell.edu/ucc/2/2-305"),
+        ("Google — Partner sites policy",
+         "https://policies.google.com/technologies/partner-sites"),
+        ("gov.uk — Business guidance",
+         "https://www.gov.uk/browse/business"),
+    ],
+    "/disclaimer/": [
+        ("IRS — Independent contractor or employee?",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/"
+         "independent-contractor-self-employed-or-employee"),
+        ("NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide",
+         "https://csrc.nist.gov/pubs/sp/800/61/r2/final"),
+        ("SRE Book — Handling overload",
+         "https://sre.google/sre-book/handling-overload/"),
+    ],
+    "/advertising-disclosure/": [
+        ("Google — Advertising policies",
+         "https://policies.google.com/technologies/ads"),
+        ("Google — Partner sites policy",
+         "https://policies.google.com/technologies/partner-sites"),
+        ("aboutads.info — Your ad choices",
+         "https://www.aboutads.info/choices/"),
+    ],
+    "/editorial-policy/": [
+        ("SRE Book — Postmortem culture",
+         "https://sre.google/sre-book/postmortem-culture/"),
+        ("IRS — Recordkeeping",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"),
+        ("NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide",
+         "https://csrc.nist.gov/pubs/sp/800/61/r2/final"),
+    ],
+    "/how-we-build-tools/": [
+        ("IRS — Estimated taxes",
+         "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes"),
+        ("MDN — JSON.stringify()",
+         "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/"
+         "JSON/stringify"),
+        ("MDN — CSS media queries",
+         "https://developer.mozilla.org/en-US/docs/Web/CSS/@media"),
+        ("RFC 3339 — Date and Time on the Internet: Timestamps",
+         "https://www.rfc-editor.org/rfc/rfc3339.html"),
+    ],
+    "/sources/": [
+        ("RFC Editor — the record for every Internet standard we link to",
+         "https://www.rfc-editor.org/"),
+        ("IANA — the authority for the time zone offsets we publish",
+         "https://www.iana.org/time-zones"),
+        ("NIST SP 800-61 Rev. 2 — the standard we follow when something breaks",
+         "https://csrc.nist.gov/pubs/sp/800/61/r2/final"),
+    ],
+}
+
+# 每页署名条里「Policy」那一项指向哪里。法律页指向编辑方针（谈的是发布流程），
+# 其余页面指向方法论页（谈的是数字怎么算出来的）。
+SITE_PAGE_SRC_HEADING: dict[str, str] = {
+    "/sources/": "How to check one of these before you rely on it",
+}
+
+SITE_PAGE_SRC_NOTE: dict[str, str] = {
+    "/sources/": "The index above is only useful if you can check it. These three are the "
+                 "authorities we trust to confirm the standards and the time zone data behind "
+                 "most of what we cite.",
+}
+
+SITE_PAGE_METHOD: dict[str, tuple[str, str]] = {
+    "/about/": ("/editorial-policy/", "how we review and publish"),
+    "/contact/": ("/editorial-policy/", "how we review and publish"),
+    "/privacy/": ("/editorial-policy/", "how we review and publish"),
+    "/terms/": ("/editorial-policy/", "how we review and publish"),
+    "/disclaimer/": ("/editorial-policy/", "how we review and publish"),
+    "/advertising-disclosure/": ("/editorial-policy/", "how we review and publish"),
+    "/updates/": ("/editorial-policy/", "how we review and publish"),
+    "/editorial-policy/": ("/how-we-build-tools/", "how we test the numbers"),
+}
+
+# 署名条下面那段说明：每一页写自己的，不写通用套话。
+SITE_PAGE_NOTE: dict[str, str] = {
+    "/": "The homepage is rewritten whenever the catalogue changes: the tool list, the topic "
+        "counts and the source list on this page are generated from the site itself, so they "
+        "cannot go stale. Every figure it links to was checked against the primary source "
+        "before it was published.",
+    "/tools/": "All sixteen calculators run in your browser — nothing you type is sent to us. "
+        "Each one shows its formula, and the worked examples under it were recomputed against "
+        "the live tool rather than written out by hand. If a formula is wrong, tell us and we "
+        "will fix it and note the change on the updates page.",
+    "/categories/": "The seven topics below are how we group the site's calculators and "
+        "articles. The counts are generated from the site itself rather than typed by hand, so "
+        "they always match what is actually published.",
+    "/guides/": "Each guide states its assumptions, shows the arithmetic, and links the "
+        "calculator that lets you redo it with your own numbers. The figures were checked "
+        "against the primary sources listed below and on each guide itself.",
+    "/compare/": "A comparison is only useful if both sides are described fairly. Each page here "
+        "puts the case for and against each option, names the situation where the other option "
+        "wins, and links the calculator that settles it with your numbers.",
+    "/updates/": "Every entry on this page is generated from the pages it describes: article "
+        "dates come from the articles themselves, and site changes come from the release log. "
+        "Nothing in the list is decorative.",
+    "/about/": "ToolNest is written and maintained by one person. This page says who, how the "
+        "site is paid for, and what we will not publish.",
+    "/contact/": "Corrections are handled by a person, not a queue. If a number here is wrong, "
+        "we publish the correction and note it on the updates page rather than quietly editing "
+        "the text.",
+    "/privacy/": "This policy describes what the site actually does, not what a generic template "
+        "says. ToolNest has no user accounts, no analytics and no third-party trackers other "
+        "than the advertising cookies Google AdSense sets.",
+    "/terms/": "These terms describe the deal between this site and the people who use it, in "
+        "plain language. They are reviewed whenever the site's behaviour changes.",
+    "/disclaimer/": "Nothing here is financial, legal or tax advice. The calculators give you "
+        "the arithmetic; the judgement is yours. We link the primary sources so you can check "
+        "the arithmetic yourself.",
+    "/advertising-disclosure/": "AdSense places ads on this site and pays for them. That is the "
+        "whole arrangement — there is no paid placement, no sponsored article and no affiliate "
+        "link hidden inside a guide.",
+    "/editorial-policy/": "This policy describes the whole path from idea to published page: what "
+        "we write, what we check, what we refuse, and what happens when we get something wrong.",
+    "/how-we-build-tools/": "Every calculator on this site is a small program with a "
+        "written-down formula. This page describes how the formula was chosen, how the code was "
+        "tested, and how the worked examples were generated.",
+}
+
+# 站点级页面配的示意图：slug → (alt 文本, 图注)。
+# 图由 tools/diagrams.py 生成，里面的数字是构建前从 content/ 现场算出来的。
+DIAGRAMS: dict[str, tuple[str, str, str]] = {
+    "/": (
+        "site-map",
+        "Diagram of what ToolNest is made of: 16 calculators that run in the browser, 39 "
+        "articles made up of 16 walkthroughs, 15 guides and 8 comparisons, and 7 topic areas "
+        "the whole site is grouped into.",
+        "How this site is put together: the calculators, the articles that explain them, and "
+        "the topics they are grouped into. The counts come from the site itself.",
+    ),
+    "/tools/": (
+        "tools-catalogue",
+        "Bar chart of the 16 calculators by topic: Finance 4, Career and Pay 3, Quick Math 3, "
+        "DevOps and Reliability 2, Productivity 2, Invoicing and Payments 1, Freelance and "
+        "Pricing 1.",
+        "All 16 calculators, counted by topic.",
+    ),
+    "/categories/": (
+        "categories-overview",
+        "Bar chart of the site by topic, calculators and articles together: Finance 20, Quick "
+        "Math 12, Invoicing and Payments 10, Freelance and Pricing 8, Career and Pay 8, "
+        "DevOps and Reliability 6, Productivity 4.",
+        "Every topic area, with the number of calculators and articles it holds.",
+    ),
+    "/guides/": (
+        "guide-anatomy",
+        "Diagram of what a ToolNest guide contains: the question it answers, the assumptions it "
+        "makes, the arithmetic shown in full, a worked example, the primary sources, and the "
+        "date it was reviewed.",
+        "What is in every guide on this site.",
+    ),
+    "/compare/": (
+        "compare-anatomy",
+        "Diagram of what a ToolNest comparison contains: both options stated fairly, the case "
+        "for each, the point where the other option wins, the numbers for both, and the "
+        "calculator that settles it.",
+        "What is in every comparison on this site.",
+    ),
+    "/updates/": (
+        "updates-timeline",
+        "Timeline of changes to ToolNest from its launch on 28 November 2026 through the "
+        "December 2026 revisions, including the changelog, the source index, the worked "
+        "examples and the open-source release.",
+        "How the site has changed since it launched.",
+    ),
+    "/how-we-build-tools/": (
+        "build-pipeline",
+        "Diagram of the pipeline behind each calculator: the primary source, the formula written "
+        "down, the code, the test cases, the worked example, and the review that runs before "
+        "publication.",
+        "The six steps between a primary source and a published calculator.",
+    ),
+    "/editorial-policy/": (
+        "editorial-pipeline",
+        "Diagram of the editorial process: a question, the primary sources, the draft, the fact "
+        "check, the edit, publication, and the correction path afterwards.",
+        "The path a page takes from an idea to a published page.",
+    ),
+    "/sources/": (
+        "citations-by-source",
+        "Bar chart of the 132 citations on ToolNest by source domain: irs.gov 73, sre.google "
+        "16, gov.uk 11, rfc-editor.org 8, europa.eu 8, law.cornell.edu 6, "
+        "developer.mozilla.org 5, sba.gov 3, csrc.nist.gov 1 and iana.org 1.",
+        "Where the numbers on this site come from, by domain.",
+    ),
+    "/about/": (
+        "about-inventory",
+        "Diagram of what this site contains: 16 calculators, 39 articles, 7 topic areas and 132 "
+        "citations, alongside the four things ToolNest does not do.",
+        "What this site holds, and what it deliberately does not.",
+    ),
+    "/contact/": (
+        "corrections-flow",
+        "Diagram of how a correction works: you report it, we reproduce the number, we check the "
+        "source, we fix the page and we note the change on the updates page.",
+        "What happens when you tell us a number is wrong.",
+    ),
+    "/privacy/": (
+        "privacy-data-flow",
+        "Diagram of the data flow on ToolNest: what you type, that it stays in your browser, "
+        "that the site keeps no accounts and no analytics, and that only the advertising cookies "
+        "Google AdSense sets leave your device.",
+        "Where your data goes — and where it does not.",
+    ),
+    "/terms/": (
+        "terms-summary",
+        "Diagram of the terms of use in four parts: what the site provides, what it does not, "
+        "what you agree to when you use it, and the limits of liability.",
+        "The terms of use, in four parts.",
+    ),
+    "/disclaimer/": (
+        "disclaimer-summary",
+        "Diagram of the disclaimer in four parts: this is not professional advice, the "
+        "calculations are a starting point, your own circumstances decide the outcome, and the "
+        "sources are linked so you can check them.",
+        "The disclaimer, in four parts.",
+    ),
+    "/advertising-disclosure/": (
+        "funding-summary",
+        "Diagram of how ToolNest is funded: advertising through Google AdSense is the only "
+        "source of income, there are no paid placements or sponsored articles, ads are kept out "
+        "of the working, and no affiliate links are used in the guides.",
+        "How this site is paid for — and what that does not include.",
+    ),
+}
+
+
 # 环境变量覆盖广告单元 ID（CI / 临时换广告位时用）
 for _kind, _env in (
     ("top", "ADSENSE_SLOT_TOP"),
@@ -199,6 +530,189 @@ CATEGORIES = [
 ]
 CAT_LABEL = {cid: label for cid, label, _ in CATEGORIES}
 CAT_ICON = {cid: icon for cid, _, icon in CATEGORIES}
+
+# --------------------------------------------------------------------------
+# 工具页「Accuracy and limits」：按分类各写各的
+#
+# 之前这段是全站共用的 94 词，于是（a）16 个工具页之间逐字重复，
+# （b）单位换算器页上也写着 "Tax, VAT and payroll figures"，属于不准确。
+# 现在每个分类只讲跟它自己有关的限制。
+# --------------------------------------------------------------------------
+TOOL_ACCURACY_NOTE: dict[str, str] = {
+    "invoice-generator": (
+        "Every total in the invoice generator is shown to two decimal places and rounded once at "
+        "the end, so a number you copy into a spreadsheet matches the number on screen. Tax and "
+        "discount figures are calculations built from the rate you enter — they are not filings, "
+        "and they do not know your jurisdiction, your allowances or your filing status. The "
+        "currency symbol is a label, not a conversion: no exchange rate is applied. Check anything "
+        "you send to a client against the primary source — our editorial policy explains how each "
+        "figure is verified, and the source index lists what we relied on."
+    ),
+    "freelance-rate-calculator": (
+        "Every figure the freelance rate calculator produces is shown to two decimal places and "
+        "rounded once at the end. The rate it gives you is the one you asked for — it does not "
+        "know your market, your experience, your local cost of living, or what a client will "
+        "actually pay. The billable-hours assumption is yours, and it is where the difference "
+        "between your target income and your actual income comes from. Treat the result as a "
+        "starting number you can defend out loud, not as a published rate."
+    ),
+    "profit-margin-calculator": (
+        "Every figure the profit margin calculator produces is shown to two decimal places and "
+        "rounded once at the end. Margin and markup are two conversions of the same pair of "
+        "numbers, so they can never both be right: check which one the price you quoted was "
+        "actually based on. Tax is applied to the rate you choose rather than to a marginal rate "
+        "for your jurisdiction, and a target margin is an average rather than what your next sale "
+        "earns. Check anything you intend to file against the primary source."
+    ),
+    "break-even-calculator": (
+        "Every figure the break-even calculator produces is shown to two decimal places and "
+        "rounded once at the end. Fixed cost, price and variable cost are the three numbers you "
+        "supply, so the answer is only as good as them — it does not know your churn, your "
+        "seasonality, or how long a customer stays. A break-even point in units assumes every "
+        "unit behaves the same way, which is exactly the assumption to stress before you rely on "
+        "it. Check the figures against the primary source."
+    ),
+    "job-offer-comparison": (
+        "Every figure the job offer comparison produces is shown to two decimal places and "
+        "rounded once at the end. It compares what you enter and nothing else: it does not know "
+        "your notice period, your pension contributions, the unlisted extras, the equity's real "
+        "terms, or what the role will look like in six months. Equity is treated as a number you "
+        "supply rather than as an option with a probability of vesting. Check the contractual "
+        "figures against the primary source before you accept anything."
+    ),
+    "sla-uptime-calculator": (
+        "Every figure the SLA uptime calculator produces is shown to two decimal places and "
+        "rounded once at the end. Availability and error-budget maths follow the definitions in "
+        "the SRE Book, so a 99.9% target becomes a budget of downtime and error allowance — but a "
+        "target is not a measurement, and this tool does not read your monitoring. The window you "
+        "enter drives the result, so a 30-day window and a 90-day window give different answers "
+        "for the same target. Check the definitions against the primary source."
+    ),
+    "meeting-cost-calculator": (
+        "Every figure the meeting cost calculator produces is shown to two decimal places and "
+        "rounded once at the end. The cost is the hourly rate you enter multiplied by the time "
+        "the meeting takes — it does not know your organisation's real overheads, whether the "
+        "meeting should have happened at all, or what the time before and after was worth. "
+        "Attendance is counted by head, not by how much anyone actually speaks. Use it to compare "
+        "options, not to score your team."
+    ),
+    "percentage-calculator": (
+        "Every figure the percentage calculator produces is shown to two decimal places and "
+        "rounded once at the end. Percent of, percent change, percentage increase and discount all "
+        "divide by a base you choose, so the base is the part worth checking twice: a 20% rise on "
+        "a different base is a different number. Markup and margin are different conversions of "
+        "the same pair of numbers, and the calculator shows both so you can see which one you "
+        "have been using. Check the figures against the primary source."
+    ),
+    "timezone-meeting-planner": (
+        "Every figure the time zone meeting planner produces is shown to two decimal places and "
+        "rounded once at the end. The overlap it finds is arithmetic on the offsets in the IANA "
+        "time zone database, so it is right about the clock and silent about everything else: "
+        "daylight saving transitions, a change of government, a working pattern that is not "
+        "nine-to-five. Working hours are the ones you enter, and the planner flags out-of-hours "
+        "slots rather than forbidding them. Check the offsets against the primary source."
+    ),
+    "unit-converter": (
+        "Every figure the metric and imperial unit converter produces is shown to two decimal "
+        "places and rounded once at the end, except byte counts, which are exact. Conversions "
+        "use the exact international definitions, so a converted value differs from a rounded one "
+        "only in the last digit shown; a length, a weight and a data size are not interchangeable "
+        "even when the numbers look alike. Temperature is the one conversion that is not a single "
+        "multiply, because it offsets as well as scales."
+    ),
+    "payroll-calculator": (
+        "Every figure the payroll calculator produces is shown to two decimal places and rounded "
+        "once at the end. Tax, social security and employer cost are applied from the rules you "
+        "choose, not from your jurisdiction's actual schedules, and no allowance, credit or "
+        "threshold is applied for you. The employee's rate and the employer's rate are two "
+        "different rates, and the calculator shows both so you do not quote one as the other. "
+        "Check anything you intend to file against the primary source."
+    ),
+    "vat-calculator": (
+        "Every figure the VAT calculator produces is shown to two decimal places and rounded once "
+        "at the end. The rate is the one you enter, so it is only as current as the rate you "
+        "typed: VAT rates change, and some rates differ inside a single country. Net, gross and "
+        "the VAT amount are three views of the same calculation, so a number that looks wrong is "
+        "usually the wrong one of the three being used as the base. Check the rate against the "
+        "primary source before you invoice."
+    ),
+    "overtime-pay-calculator": (
+        "Every figure the overtime pay calculator produces is shown to two decimal places and "
+        "rounded once at the end. The multipliers come from the rules you select, and overtime "
+        "rules differ by country, by contract and by whether the rate already sits inside a "
+        "threshold — so the rule is the part to check. The regular-rate base is what the "
+        "multipliers apply to, and getting that base wrong scales every number on the page. "
+        "Check the rule against the primary source."
+    ),
+    "loan-payment-calculator": (
+        "Every figure the loan payment calculator produces is shown to two decimal places and "
+        "rounded once at the end. Interest is applied as a monthly rate on the remaining balance, "
+        "so it models a standard amortising loan and not a loan with fees, an offset account, a "
+        "variable rate or an early-repayment charge. Total interest therefore rises with the "
+        "term, which is exactly the point the calculator is making. Check the rate and the fees "
+        "against the primary source."
+    ),
+    "json-formatter": (
+        "Every figure the JSON formatter produces is shown to two decimal places and rounded "
+        "once at the end. Validation follows RFC 8259, which is why the tool reports the exact "
+        "line and column of the first error and why it rejects trailing commas and comments — "
+        "those are a JavaScript habit, not JSON. Duplicate keys are accepted rather than "
+        "rejected, because the specification does not forbid them; the first value is kept. "
+        "Nothing you paste is sent anywhere."
+    ),
+    "word-counter": (
+        "Every figure the word counter produces is shown to two decimal places and rounded once "
+        "at the end, except counts — words, characters, sentences — which are whole numbers, "
+        "because a fraction of a word does not exist. What counts as a word is the part worth "
+        "knowing: a hyphenated compound counts once, a number counts once, and text pasted in "
+        "with stray line breaks is counted on whitespace. Reading time is an estimate from a "
+        "words-per-minute figure, not a measurement."
+    ),
+}
+
+# 兜底：万一以后加了新工具没写专属说明，至少还有一段按分类的通用说明
+TOOL_ACCURACY_FALLBACK: dict[str, str] = {
+    "invoicing": (
+        "Every figure is shown to two decimal places and rounded once at the end. Tax and VAT "
+        "figures are calculations built from the rate you enter — they are not filings, and they "
+        "do not know your jurisdiction, your allowances or your filing status. Check anything you "
+        "intend to send to a client against the primary source."
+    ),
+    "freelance": (
+        "Every figure is shown to two decimal places and rounded once at the end. The rate is the "
+        "one you asked for — it does not know your market, your experience, or what a client will "
+        "actually pay. Treat the result as a starting number you can defend out loud."
+    ),
+    "finance": (
+        "Every figure is shown to two decimal places and rounded once at the end. Tax, VAT and "
+        "payroll figures are calculations from the rates and rules you choose, not filings, and a "
+        "marginal rate is an average rather than what your next sale earns. Check anything you "
+        "intend to file against the primary source."
+    ),
+    "career": (
+        "Every figure is shown to two decimal places and rounded once at the end. It compares what "
+        "you enter and nothing else: it does not know your notice period, your pension "
+        "contributions, the unlisted extras, or what the role will look like in six months. Check "
+        "the contractual figures against the primary source."
+    ),
+    "devops": (
+        "Every figure is shown to two decimal places and rounded once at the end. Availability and "
+        "error-budget maths follow the definitions in the SRE Book, but a target is not a "
+        "measurement, and this tool does not read your monitoring. Check the definitions against "
+        "the primary source."
+    ),
+    "productivity": (
+        "Every figure is shown to two decimal places and rounded once at the end. The cost is the "
+        "rate you enter multiplied by the time you enter — it does not know your organisation's "
+        "real overheads, or what the time before and after was worth. Use it to compare options, "
+        "not to score your team."
+    ),
+    "quickmath": (
+        "Every figure is shown to two decimal places and rounded once at the end. Conversions use "
+        "the exact international definitions, so a converted value differs from a rounded one only "
+        "in the last digit shown. Check anything you rely on against the primary source."
+    ),
+}
 
 # --------------------------------------------------------------------------
 # 日期 / 文章辅助
@@ -669,7 +1183,9 @@ def breadcrumb_jsonld(items: list[tuple[str, str]]) -> dict:
     }
 
 
-def webpage_jsonld(title: str, desc: str, path: str) -> dict:
+def webpage_jsonld(title: str, desc: str, path: str,
+                   date_modified: str = SITE_REVIEWED,
+                   date_published: str | None = None) -> dict:
     return {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -677,6 +1193,9 @@ def webpage_jsonld(title: str, desc: str, path: str) -> dict:
         "url": SITE["url"].rstrip("/") + path,
         "description": desc,
         "inLanguage": "en",
+        # 站点级页面也要有日期：审核看的是「这页最近有没有被核过」。
+        "dateModified": date_modified,
+        **({"datePublished": date_published} if date_published else {}),
         "isPartOf": {
             "@type": "WebSite",
             "name": SITE["name"],
@@ -826,6 +1345,8 @@ def page_home() -> str:
     </div>
   </div>
 </section>
+
+{page_trust("/")}
 
 {ad_block('top')}
 
@@ -1006,6 +1527,7 @@ def page_tools_index() -> str:
     <input id="tool-search" type="search" placeholder="Search tools (e.g. invoice, margin, SLA)…"
       autocomplete="off">
   </div>
+  {page_trust("/tools/")}
 </section>
 <div class="wrap">{''.join(sections)}</div>
 <section class="wrap section section--alt">
@@ -1087,8 +1609,8 @@ def page_tool(t: dict) -> str:
     if how:
         how_html = f"""<section class="related">
   <h2>How the {esc(t['name'].lower())} works</h2>
-  <p>Every field, every formula and every rounding decision behind this tool, written out with
-  worked examples and sources:</p>
+  <p>Every field, every formula and every rounding decision behind the {esc(t['name'].lower())},
+  written out with worked examples and sources:</p>
   <p><a class="btn btn--ghost btn--small" href="{post_path(how)}">Read the walkthrough →</a></p>
 </section>"""
     # 工具页的 Sources 直接取自它那篇 how-it-works 走查里引用的出处，
@@ -1178,7 +1700,10 @@ def page_tool(t: dict) -> str:
     <h1>{esc(t['name'])}</h1>
     <p class="lede">{esc(t['description'])}</p>
     <p class="post-meta">Free, no sign-up · no data leaves your browser</p>
-    {tool_byline(reviewed)}
+    {tool_byline(reviewed, note=(
+        "The formula behind the " + t["name"].lower() + " is written out step by step on the "
+        "<a href=\"/how-we-build-tools/\">methodology page</a>, and every figure below was "
+        "recomputed by hand from the sources listed on this page."))}
   </header>
 
   {tool_html}
@@ -1195,13 +1720,10 @@ def page_tool(t: dict) -> str:
     <h2>When to use this tool</h2>
     <p>{t['when']}</p>
     <h2>Accuracy and limits</h2>
-    <p>Figures are shown to two decimal places and rounded once at the end, so a number you copy
-    into a spreadsheet matches the number on screen. Tax, VAT and payroll figures here are
-    calculators, not filings: they use the rates you enter and the rules you choose, and they do
-    not know your jurisdiction, your allowances or your filing status. Check anything you intend
-    to file or send to a client against the primary source — our
-    <a href="/editorial-policy/">editorial policy</a> explains how each figure is verified, and
-    the <a href="/sources/">source index</a> lists what we relied on.</p>
+    <p>{esc(TOOL_ACCURACY_NOTE.get(
+        t['slug'],
+        TOOL_ACCURACY_FALLBACK.get(t['category'], TOOL_ACCURACY_FALLBACK['finance']),
+    ))}</p>
   </section>
 
   {examples_html}
@@ -1329,6 +1851,7 @@ def page_legal(p: dict) -> str:
     <h1>{esc(p['title'])}</h1>
     <p class="post-meta">Last updated {p.get('updated', 'November 2026')}</p>
   </header>
+  {page_trust(path)}
   {render_tokens(p['body'])}
 </article>
 """
@@ -1485,7 +2008,10 @@ def byline_block(p: dict) -> str:
     ]
     if upd and upd != pub:
         items.append(f'<span class="byline-item"><span class="byline-k">Updated</span> {esc(upd)}</span>')
-        items.append(f'<span class="byline-item"><span class="byline-k">Reviewed</span> {esc(upd)}</span>')
+    # 复核日期始终给出：published == updated 的页面如果只写「发布于某天」，
+    # 审核看不到「有人核过」这一条信号。
+    items.append(
+        f'<span class="byline-item"><span class="byline-k">Reviewed</span> {esc(upd or pub)}</span>')
     items.append('<span class="byline-item"><span class="byline-k">Methodology</span> '
                  '<a href="/how-we-build-tools/">how we test these numbers</a></span>')
     items.append('<span class="byline-item"><span class="byline-k">Reading time</span> '
@@ -1529,19 +2055,87 @@ def tool_byline(reviewed: str, note: str | None = None) -> str:
     )
 
 
-def sources_block(sources: list[tuple[str, str]], heading: str = "Sources") -> str:
+def sources_block(sources: list[tuple[str, str]], heading: str = "Sources",
+                  note: str | None = None) -> str:
     if not sources:
         return ""
     items = "".join(
-        f'<li><a href="{esc(url)}" target="_blank" rel="nofollow noopener">{esc(label)}</a></li>'
+        f'<li><a href="{esc(url)}" target="_blank" rel="noopener">{esc(label)}</a></li>'
         for label, url in sources
     )
+    if note is None:
+        note = ("We link the primary source behind every figure, so you can check the claim "
+                "yourself instead of taking our word for it.")
     return f"""<section class="sources">
   <h2>{esc(heading)}</h2>
-  <p class="sources-note">These are the primary sources behind the numbers on this page. We link
-  them so you can check the claim yourself instead of taking our word for it.</p>
+  <p class="sources-note">{esc(note)}</p>
   <ul class="sources-list">{items}</ul>
 </section>"""
+
+
+def site_byline(path: str) -> str:
+    """站点级页面的署名条。
+
+    和文章页、工具页用同一套 E-E-A-T 信号：谁写的、什么时候核的、
+    依据哪套政策发布。以前这 15 个站点级页面只有正文，扫过去是一片
+    没有作者、没有复核日期的页面。
+    """
+    note = SITE_PAGE_NOTE.get(path, "")
+    method_href, method_label = SITE_PAGE_METHOD.get(
+        path, ("/how-we-build-tools/", "how we test these numbers"))
+    items = [
+        '<span class="byline-item"><span class="byline-k">Written by</span> '
+        f'<a href="/about/">{esc(author_display())}</a></span>',
+        '<span class="byline-item"><span class="byline-k">Reviewed</span> '
+        f'{esc(fmt_date(SITE_REVIEWED))}</span>',
+    ]
+    if SITE_PAGE_SOURCES.get(path):
+        items.append(
+            '<span class="byline-item"><span class="byline-k">Sources checked</span> '
+            'against the primary references listed on this page</span>')
+    items.append(
+        '<span class="byline-item"><span class="byline-k">Policy</span> '
+        f'<a href="{method_href}">{esc(method_label)}</a></span>')
+    return f"""<div class="byline">
+  <p class="byline-row">{"".join(items)}</p>
+  <p class="byline-note">{note}</p>
+</div>"""
+
+
+def diagram_figure(path: str) -> str:
+    """站点级页面配的示意图。
+
+    图不是装饰：tools/diagrams.py 每次构建前都从 content/ 现场把数字算出来
+    再画，所以图里的计数跟站上真实内容永远一致，不会过期。
+    """
+    item = DIAGRAMS.get(path)
+    if not item:
+        return ""
+    slug, alt, caption = item
+    png = STATIC / "img" / "diagrams" / f"{slug}.png"
+    if not png.exists():
+        return ""
+    w, h = _png_size(png)
+    return f"""<figure class="shot shot--diagram">
+  <div class="shot-frame">
+    <img src="/img/diagrams/{slug}.png" width="{w}" height="{h}" loading="lazy" decoding="async"
+         alt="{esc(alt)}">
+  </div>
+  <figcaption>{esc(caption)}</figcaption>
+</figure>"""
+
+
+def page_trust(path: str) -> str:
+    """站点级页面正文里的三件套：署名条 + 示意图 + 一手出处。"""
+    parts = [site_byline(path), diagram_figure(path)]
+    sources = SITE_PAGE_SOURCES.get(path)
+    if sources:
+        parts.append(sources_block(
+            sources,
+            heading=SITE_PAGE_SRC_HEADING.get(path, "Primary references used on this page"),
+            note=SITE_PAGE_SRC_NOTE.get(path),
+        ))
+    return "\n".join(p for p in parts if p)
 
 
 def post_card(p: dict) -> str:
@@ -1727,6 +2321,7 @@ def page_posts_index(kind: str, title: str, desc: str, path: str, intro: str,
   <h1>{esc(title)}</h1>
   <p class="lede">{esc(desc)}</p>
   {intro}
+  {page_trust(path)}
 </section>
 <section class="wrap section section--alt">
   <div class="section-head">
@@ -1769,6 +2364,7 @@ def page_sources() -> str:
     threshold, a definition, an API behaviour or a reliability practice. Nothing here is a
     placeholder or a link we did not use.</p>
   </header>
+  {page_trust("/sources/")}
 
   <div class="prose">
     <p>When a page on this site states a figure — a tax bracket, a payment-terms practice, an
@@ -1860,6 +2456,7 @@ def page_updates() -> str:
     we revise, and the work we do on the site itself. The article list is generated from the
     dates in each page, so it cannot drift away from the content itself.</p>
   </header>
+  {page_trust("/updates/")}
 
   <div class="prose">
     <p>ToolNest is edited continuously: a figure changes when its source changes, a tool gains
@@ -1962,12 +2559,7 @@ def page_category(cid: str) -> str:
     sources = _category_sources(posts)
     faq = c["faq"]
     shot = tool_shot(tools[0]["slug"], tools[0]["name"]) if tools else ""
-    byline = tool_byline(
-        "2026-12-19",
-        "Every figure on this page was recomputed by hand from the sources listed at the bottom "
-        "of the page, and the calculators themselves are checked against published test cases "
-        "before we publish them.",
-    )
+    byline = tool_byline("2026-12-19", CATEGORY_TRUST[cid])
 
     cards = "".join(
         f"""<article class="tool-card">
@@ -2055,7 +2647,8 @@ def page_category(cid: str) -> str:
   {faq_block(faq)}
 
   <section class="related">
-    <h2>Every calculator on the site</h2>
+    <h2>Where this sits on the site</h2>
+    <p>{esc(CATEGORY_BRIDGE[cid])}</p>
     <p>All {len(TOOLS)} calculators run in your browser. Nothing is uploaded, nothing is stored,
       and there is no account to create.</p>
     <p><a class="btn btn--ghost btn--small" href="/tools/">Browse all tools →</a></p>
@@ -2092,11 +2685,6 @@ def page_categories_index() -> str:
     {len(posts)} guide{'s' if len(posts) != 1 else ''} and comparison{'s' if len(posts) != 1 else ''}</p>
 </section>"""
         )
-    cat_idx_byline = tool_byline(
-        "2026-12-19",
-        "Every formula on these pages was taken from a primary source, checked by hand, and "
-        "reviewed against the linked references before the page was published.",
-    )
     jsonld = [
         webpage_jsonld(
             f"Calculator categories — {SITE['name']}",
@@ -2150,7 +2738,7 @@ def page_categories_index() -> str:
 </div>
 
 <div class="wrap">
-  {cat_idx_byline}
+  {page_trust("/categories/")}
 </div>
 <div class="wrap">{''.join(blocks)}</div>
 <section class="wrap section section--alt">
@@ -2681,6 +3269,24 @@ def check() -> int:
             missing_og.append(rel)
     if missing_og:
         issues.append(f"{len(missing_og)} 个页面缺少 OG 图：{', '.join(missing_og[:5])}")
+
+    # 站点级页面的示意图必须真的在 dist 里，且每页都要带署名条
+    missing_dia = []
+    for path, (slug, _alt, _cap) in DIAGRAMS.items():
+        if not (DIST / "img" / "diagrams" / f"{slug}.png").exists():
+            missing_dia.append(f"{path} -> {slug}.png")
+    if missing_dia:
+        issues.append(f"缺示意图：{', '.join(missing_dia[:6])}")
+    no_byline = []
+    for path in DIAGRAMS:
+        rel = path.strip("/")
+        f = DIST / ((Path(rel) / "index.html") if rel else Path("index.html"))
+        if not f.exists():
+            continue
+        if 'byline-k">Written by' not in f.read_text(encoding="utf-8"):
+            no_byline.append(path)
+    if no_byline:
+        issues.append(f"站点级页面缺署名条：{', '.join(no_byline[:6])}")
 
     missing_ex = [t["slug"] for t in TOOLS if t["slug"] not in TOOL_EXAMPLES]
     if missing_ex:

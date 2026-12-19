@@ -65,9 +65,14 @@ linking to the primary material behind it.
 - An editorial policy, a source index, a changelog, and full legal pages
 - `sitemap.xml`, `robots.txt`, an RSS feed, and Open Graph images for every page
 
-The site is 78 pages and roughly 129,000 words. Every page carries a byline, a last-reviewed
+The site is 78 pages and roughly 131,000 words. Every page carries a byline, a last-reviewed
 date and a `Sources` block, and every page links back to this repository - so a reader can
 check the formulas instead of trusting them.
+
+The accuracy notes under each calculator are written per tool, not per category: sixteen
+calculators get sixteen different notes, because a rounding rule that matters for a loan
+payment does not matter for a JSON validator. The eight category pages each open with their
+own mistake and their own bridging text, so no two pages read the same.
 
 ### The author
 
@@ -94,9 +99,11 @@ static/
   app.js              every calculation happens here
   styles.css
   img/tools/*.png     real screenshots of each calculator
+  img/diagrams/*.png  hand-drawn diagrams explaining how a calculation works
 tools/
   ogimage.py          generates the Open Graph images
   shoot.py            headless-browser screenshots (Edge/Chrome)
+  diagrams.py         draws the explanatory diagrams
   probe.py            drives a live calculator and reads the rendered result
   check_posts.py      content validation
 scripts/

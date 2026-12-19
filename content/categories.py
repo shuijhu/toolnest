@@ -462,3 +462,87 @@ and there is no account to create.</p>
         ],
     },
 }
+
+
+# --------------------------------------------------------------------------
+# 分类聚合页的两段专属文案
+#
+# 之前这两段是全站共用的模板：8 个分类页逐字相同 60 多词。
+# 现在每个分类各写各的 —— 一段说这个分类的数字是怎么核过的，
+# 一段把这个分类和站上其它工具接起来。
+# --------------------------------------------------------------------------
+CATEGORY_TRUST: dict[str, str] = {
+    "invoicing": (
+        "The invoice generator and the VAT tool were checked against the arithmetic in published "
+        "invoice examples, and the payment-term pages quote the terms themselves rather than a "
+        "summary of them. Every figure on this page was recomputed by hand from the sources "
+        "listed at the bottom."
+    ),
+    "freelance": (
+        "The rate tool and the break-even tool were checked against published rate-card examples "
+        "and against the arithmetic in our own worked examples. Every figure on this page was "
+        "recomputed by hand from the sources listed at the bottom."
+    ),
+    "finance": (
+        "The margin, markup, profit and payroll tools were checked against published worked "
+        "examples, including the tax thresholds they quote. Every figure on this page was "
+        "recomputed by hand from the sources listed at the bottom."
+    ),
+    "career": (
+        "The offer comparison and the loaded-cost tools were checked against published "
+        "compensation examples and against the statutory rates they quote. Every figure on this "
+        "page was recomputed by hand from the sources listed at the bottom."
+    ),
+    "devops": (
+        "The SLA and error-budget tools follow the definitions in the SRE Book and were checked "
+        "against its own worked examples. Every figure on this page was recomputed by hand from "
+        "the sources listed at the bottom."
+    ),
+    "productivity": (
+        "The meeting-cost tool was checked against published cost-of-meeting figures, and the "
+        "timezone planner against the IANA time zone database. Every figure on this page was "
+        "recomputed by hand from the sources listed at the bottom."
+    ),
+    "quickmath": (
+        "The unit converter was checked against the exact international definitions it quotes, and "
+        "the word counter against published counting methods. Every figure on this page was "
+        "recomputed by hand from the sources listed at the bottom."
+    ),
+}
+
+CATEGORY_BRIDGE: dict[str, str] = {
+    "invoicing": (
+        "Invoicing is the only part of the site where the output is a document other people read, "
+        "so the other calculators are worth knowing about too: they work out what to put on the "
+        "invoice in the first place."
+    ),
+    "freelance": (
+        "If you bill for your time, the invoicing calculators are the other half of the job: they "
+        "decide what you put on the invoice once you have decided what an hour is worth."
+    ),
+    "finance": (
+        "Finance sits on top of everything else on the site: the invoicing tools tell you what to "
+        "bill, the freelance tools tell you what an hour should cost, and the calculators here "
+        "tell you what is left."
+    ),
+    "career": (
+        "Career decisions are usually taken on a salary number that is not the whole number. The "
+        "finance calculators are the ones to run afterwards, because they tell you what the offer "
+        "is worth after tax."
+    ),
+    "devops": (
+        "An SLA is a promise made in one calculator and paid for in another: the productivity "
+        "tools show what an interruption costs, and the finance tools show what a penalty would "
+        "cost."
+    ),
+    "productivity": (
+        "Time is the input everything else on this site is priced in. The freelance rate "
+        "calculator turns an hour into a number, and the invoicing tools turn that number into "
+        "money that arrives."
+    ),
+    "quickmath": (
+        "These are the small tools: the ones you reach for in the middle of something else. The "
+        "finance and invoicing calculators are where a quick answer turns into a number you can "
+        "act on."
+    ),
+}

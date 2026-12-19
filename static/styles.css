@@ -455,6 +455,11 @@ table { border-collapse: collapse; width: 100%; }
 }
 .shot-frame img { display: block; width: 100%; height: auto; }
 .shot figcaption { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+/* 站点级示意图：整站风格的自绘图，宽度撑满但高度受限，避免在长文里占满屏 */
+.shot--diagram { margin: 0 0 30px; }
+.shot--diagram .shot-frame { background: var(--surface); }
+.shot--diagram .shot-frame img { width: 100%; height: auto; max-height: 620px; object-fit: contain; }
+.shot--diagram figcaption { font-size: .84rem; }
 
 /* -------------------------------------------------------- article body */
 .article-body { max-width: 74ch; }

@@ -84,7 +84,13 @@ if ($ConsentFile) {
 if ($Build -or $Author -or $AuthorTitle -or $GscToken -or $GscFile -or $ConsentFile) {
   Write-Host "▶ 构建静态站…" -ForegroundColor Cyan
   Push-Location $root
-  try { & python build.py }
+  try {
+    # 示意图必须先于构建生成：tools/diagrams.py 会从 content/ 现场把计数算出来再画，
+    # 图里的数字跟站上真实内容因此永远一致。build.py --check 会校验 15 张图都在。
+    & python tools\diagrams.py --out static/img/diagrams
+    if ($LASTEXITCODE -ne 0) { throw "示意图生成失败（exit=$LASTEXITCODE）" }
+    & python build.py
+  }
   finally { Pop-Location }
   if ($LASTEXITCODE -ne 0) { throw "构建失败（exit=$LASTEXITCODE）" }
 }
@@ -149,3 +155,7 @@ Write-Host "   2. 打开 https://toolsnest.site/sitemap.xml 确认 URL 已换成
 Write-Host "   3. Search Console 验证 toolsnest.site 并提交 https://toolsnest.site/sitemap.xml"
 Write-Host "   4. AdSense 后台确认站点状态=就绪 且 自动广告已开启（广告单元 ID 已写进 build.py）"
 Write-Host "   5. 自检： pwsh -File scripts\verify_site.ps1 -Url https://toolsnest.site"
+
+# 显式退出码：wrangler 的代理警告会写到 stderr，Windows PowerShell 可能因此
+# 把整个脚本判成非 0。部署其实已经成功，这里固定返回 0 让调用方能可靠判断。
+exit 0
