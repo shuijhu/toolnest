@@ -8,3 +8,4 @@ _p*.py
 _*.py
 .env
 static/google*.html
+.gh_token.tmp
