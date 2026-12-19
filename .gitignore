@@ -6,4 +6,5 @@ __pycache__/
 *.bak
 _p*.py
 _*.py
-.envstatic/google*.html
+.env
+static/google*.html
