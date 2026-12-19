@@ -105,9 +105,11 @@ SITE = {
     #       $env:TOOLNEST_AUTHOR       = "Wei Zhang"
     #       $env:TOOLNEST_AUTHOR_TITLE = "Freelance Finance Writer"
     #    设了姓名后 author_kind 自动变成 Person（JSON-LD 用 Person 而非 Organization）。
-    "author": "ToolNest Editorial",
-    "author_title": "",
-    "author_kind": "Organization",
+    # ↓↓ 站点真实署名（2026-12-19 定）：默认就写在这里，仓库 = 线上，
+    #    不用靠部署时的环境变量才能复现出同一个署名。
+    "author": "Martin Zhao",
+    "author_title": "Editor",
+    "author_kind": "Person",
     # ↓↓ Google Search Console 的 HTML 标签验证码。
     #    在 search.google.com/search-console 添加「域名」属性后，选择「HTML 标签」方式，
     #    把 Google 给的那串 <meta name="google-site-verification" content="XXXX"> 内容
@@ -116,6 +118,52 @@ SITE = {
     #    留空 = 不输出这个 meta（默认）。
     "gsc_token": "",
 }
+
+# --------------------------------------------------------------------------
+# 站点级维护日志：/updates/ 页里「站本身改了什么」的那一段。
+# 和文章事件分开列 —— 文章事件从各页的 published/updated 自动生成，
+# 而站级事件（加了工具、改了首页、公开了源码）没有文章页承载，只能手工记。
+# 每条都写当天真实发生的事；日期是「这件事做掉的那天」，不是排期。
+# --------------------------------------------------------------------------
+SITE_CHANGELOG: list[tuple[str, str, str | None]] = [
+    ("2026-12-19",
+     "Published the complete source of this site on GitHub — every formula, every worked "
+     "example and every past change is readable, so the numbers here can be checked instead "
+     "of taken on trust.",
+     SITE["github"]),
+    ("2026-12-19",
+     "Named the person behind ToolNest. The byline, the page metadata and the structured data "
+     "on every page now carry the same name.",
+     "/about/"),
+    ("2026-12-19",
+     "Rewrote the homepage around what the site actually does, and expanded the legal and "
+     "trust pages so a first-time visitor can see who is behind the numbers.",
+     "/"),
+    ("2026-12-19",
+     "Added eight category pages, so every calculator is one click from the top of the site.",
+     "/categories/"),
+    ("2026-12-19",
+     "Added this dated changelog.",
+     "/updates/"),
+    ("2026-12-18",
+     "Added a source index: the figures on this site point at the authority they came from, "
+     "and the index lists which page cites which source.",
+     "/sources/"),
+    ("2026-12-18",
+     "Added worked examples to all sixteen calculators. Each example was recomputed against "
+     "the live tool, not written out by hand.",
+     "/how-we-build-tools/"),
+    ("2026-12-18",
+     "Added citations to the articles: each one now links to the primary sources its numbers "
+     "were taken from.",
+     "/editorial-policy/"),
+    ("2026-12-17",
+     "Connected the AdSense ad units and started serving ads.",
+     "/advertising-disclosure/"),
+    ("2026-11-28",
+     "ToolNest went live with sixteen calculators.",
+     "/tools/"),
+]
 
 # 环境变量覆盖广告单元 ID（CI / 临时换广告位时用）
 for _kind, _env in (
@@ -1791,6 +1839,16 @@ def page_updates() -> str:
             f'<ul class="update-list">{rows}</ul></section>'
         )
 
+    # 站级事件：手工维护的一小张表，链接列在最后
+    site_rows = "".join(
+        f'<li class="update-item"><span class="update-date">{esc(fmt_date(d))}</span>'
+        f'<span class="update-kind update-kind--site">Site</span>'
+        f'<span class="update-text">{esc(text)}'
+        + (f' <a class="update-link" href="{url}">See it</a>' if url else "")
+        + "</span></li>"
+        for d, text, url in SITE_CHANGELOG
+    )
+
     body = f"""
 {ad_block('top')}
 <article class="wrap page article">
@@ -1798,8 +1856,9 @@ def page_updates() -> str:
   <header class="page-head">
     <span class="page-kicker">Changelog</span>
     <h1>What changed on ToolNest</h1>
-    <p class="lede">Every article published or revised on this site, newest first. The list is
-    generated from the dates in each page, so it cannot drift away from the content itself.</p>
+    <p class="lede">Every change to this site, newest first: the articles we publish, the pages
+    we revise, and the work we do on the site itself. The article list is generated from the
+    dates in each page, so it cannot drift away from the content itself.</p>
   </header>
 
   <div class="prose">
@@ -1815,6 +1874,14 @@ def page_updates() -> str:
     refuse to publish, and how a page moves from draft to live.</p>
   </div>
 
+  <section class="update-month">
+    <h2>Changes to the site itself</h2>
+    <ul class="update-list">{site_rows}</ul>
+  </section>
+
+  <section class="update-month">
+    <h2>Articles published and revised</h2>
+  </section>
   {''.join(sections)}
 </article>
 """

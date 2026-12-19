@@ -493,7 +493,10 @@ table { border-collapse: collapse; width: 100%; }
   padding: 2px 9px; text-align: center;
 }
 .update-kind--updated { color: #0f766e; background: #ccfbf1; }
+.update-kind--site { color: #7c3aed; background: #ede9fe; }
 .update-item a { font-weight: 600; }
+.update-text { color: var(--ink); }
+.update-link { white-space: nowrap; font-size: .85rem; }
 @media (max-width: 640px) {
   .update-item { grid-template-columns: 1fr; gap: 2px; }
   .update-kind { justify-self: start; }

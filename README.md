@@ -65,6 +65,17 @@ linking to the primary material behind it.
 - An editorial policy, a source index, a changelog, and full legal pages
 - `sitemap.xml`, `robots.txt`, an RSS feed, and Open Graph images for every page
 
+The site is 78 pages and roughly 129,000 words. Every page carries a byline, a last-reviewed
+date and a `Sources` block, and every page links back to this repository - so a reader can
+check the formulas instead of trusting them.
+
+### The author
+
+ToolNest is written and maintained by **Martin Zhao** (`SITE["author"]` in `build.py`).
+The name appears in the `<meta name="author">` tag, in the `Person` node of every
+JSON-LD block and in the byline of every article, and it matches the commit metadata on
+this repository.
+
 ## Repository layout
 
 ```
@@ -138,8 +149,29 @@ pnpm dlx wrangler deploy
 ```
 
 `scripts/deploy.ps1` wraps build + deploy and also accepts `-Author`, `-AuthorTitle`,
-`-GscToken` and `-ConsentFile` so the byline, the Search Console verification tag and
-the consent banner can be changed without editing code.
+`-GscToken`, `-GscFile` and `-ConsentFile` so the byline, the Search Console verification
+tag, the Search Console verification file and the consent banner can be changed without
+editing code.
+
+The byline is already set in `build.py` (`SITE["author"] = "Martin Zhao"`), so a plain
+`deploy.ps1` reproduces the live site exactly; the `-Author` flag is only for when it
+changes.
+
+### Search Console verification
+
+Two ways, both one command:
+
+```powershell
+# HTML tag: paste the token Google gives you
+.\scripts\deploy.ps1 -Build -GscToken "AbCdEf123456"
+
+# File: download google1234abcd.html, then point at it
+.\scripts\deploy.ps1 -Build -GscFile "C:\Users\you\Downloads\google1234abcd.html"
+```
+
+The file variant copies the file into `static/`, which the build publishes verbatim at the
+site root, so `https://toolsnest.site/google1234abcd.html` starts working without a code
+change.
 
 ## Editorial standards
 

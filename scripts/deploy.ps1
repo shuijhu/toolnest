@@ -31,6 +31,7 @@ param(
   [string]$Author = "",
   [string]$AuthorTitle = "",
   [string]$GscToken = "",
+  [string]$GscFile = "",
   [string]$ConsentFile = "",
   [switch]$Build
 )
@@ -58,6 +59,20 @@ if ($GscToken) {
   $env:TOOLNEST_GSC_TOKEN = $GscToken
   Write-Host "▶ Search Console 验证码已设置： $GscToken" -ForegroundColor Cyan
 }
+# ---- Search Console「文件」验证方式：把 Google 给的 .html 丢到 static/ 根目录 ----
+# Google 会给一个 googleXXXX.html；复制进 static\ 后构建会原样发布到站点根目录，
+# 也就是 https://toolsnest.site/googleXXXX.html —— 不用改任何代码。
+if ($GscFile) {
+  if (-not (Test-Path $GscFile)) { throw "找不到 Search Console 验证文件： $GscFile" }
+  $leaf = Split-Path -Leaf $GscFile
+  if ($leaf -notmatch '^google.*\.html$') {
+    Write-Host "⚠️  文件名 $leaf 不像 Google 的验证文件（通常形如 google1234abcd.html），仍然按原名发布。" -ForegroundColor Yellow
+  }
+  $staticDir = Join-Path $root "static"
+  if (-not (Test-Path $staticDir)) { New-Item -ItemType Directory -Path $staticDir -Force | Out-Null }
+  Copy-Item $GscFile (Join-Path $staticDir $leaf) -Force
+  Write-Host "▶ Search Console 验证文件已就位： https://toolsnest.site/$leaf" -ForegroundColor Cyan
+}
 # ---- Cookie 同意：AdSense 后台生成的 Consent Message 代码 ----
 # 存到 content\consent_message.html，构建时原样插进 <head>（在 adsense 脚本之前）。
 if ($ConsentFile) {
@@ -66,7 +81,7 @@ if ($ConsentFile) {
   Copy-Item $ConsentFile $target -Force
   Write-Host "▶ Cookie 同意代码已写入： $target" -ForegroundColor Cyan
 }
-if ($Build -or $Author -or $AuthorTitle -or $GscToken -or $ConsentFile) {
+if ($Build -or $Author -or $AuthorTitle -or $GscToken -or $GscFile -or $ConsentFile) {
   Write-Host "▶ 构建静态站…" -ForegroundColor Cyan
   Push-Location $root
   try { & python build.py }
