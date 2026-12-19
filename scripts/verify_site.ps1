@@ -86,36 +86,39 @@ if ($art) {
 # 握手放到 Start-Job 的独立进程里同步跑：当前线程的异步回调没有 runspace，
 # EndAuthenticateAsClient 会报「此线程中没有可用于运行脚本的运行空间」。
 $hostName = ([Uri]$Url).Host
-$tlsJob = Start-Job -ScriptBlock {
-  param($h)
+# TLS 检查：直接在当前进程里握手，避免 Start-Job 启动开销导致的随机超时；
+# 网络抖动时重试两次。
+function Get-TlsInfo([string]$h) {
   $tcp = New-Object System.Net.Sockets.TcpClient
-  $tcp.Connect($h, 443)
-  $cb = [System.Net.Security.RemoteCertificateValidationCallback] {
-    param($s, $c, $ch, $e) $true
-  }
-  $ssl = New-Object System.Net.Security.SslStream($tcp.GetStream(), $false, $cb)
-  $ssl.AuthenticateAsClient($h)
-  $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
-  $out = [PSCustomObject]@{
-    Subject  = $cert.Subject
-    NotAfter = $cert.GetExpirationDateString()
-    Protocol = $ssl.SslProtocol.ToString()
-  }
-  $ssl.Dispose(); $tcp.Close()
-  $out
-} -ArgumentList $hostName
-
-if (Wait-Job $tlsJob -Timeout 25) {
-  $tls = Receive-Job $tlsJob
-  if ($tls) {
-    Write-Host ("✅  TLS 证书： {0}  有效期至 {1}  （{2}）" -f $tls.Subject, $tls.NotAfter, $tls.Protocol)
-  } else {
-    Write-Host "❌  TLS 检查没有拿到结果" -ForegroundColor Red; $fail++
-  }
-} else {
-  Write-Host "❌  TLS 检查超时（25 秒）" -ForegroundColor Red; $fail++
+  try {
+    $task = $tcp.ConnectAsync($h, 443)
+    if (-not $task.Wait(10000)) { return $null }
+    $cb = [System.Net.Security.RemoteCertificateValidationCallback] {
+      param($s, $c, $ch, $e) $true
+    }
+    $ssl = New-Object System.Net.Security.SslStream($tcp.GetStream(), $false, $cb)
+    try {
+      $ssl.AuthenticateAsClient($h)
+      $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
+      return [PSCustomObject]@{
+        Subject  = $cert.Subject
+        NotAfter = $cert.GetExpirationDateString()
+        Protocol = $ssl.SslProtocol.ToString()
+      }
+    } finally { $ssl.Dispose() }
+  } catch { return $null }
+  finally { $tcp.Close() }
 }
-Remove-Job $tlsJob -Force
+$tls = $null
+for ($i = 0; $i -lt 3 -and -not $tls; $i++) {
+  if ($i -gt 0) { Start-Sleep -Seconds 2 }
+  $tls = Get-TlsInfo $hostName
+}
+if ($tls) {
+  Write-Host ("✅  TLS 证书： {0}  有效期至 {1}  （{2}）" -f $tls.Subject, $tls.NotAfter, $tls.Protocol)
+} else {
+  Write-Host "❌  TLS 检查失败（连续 3 次握手超时或异常）" -ForegroundColor Red; $fail++
+}
 
 # AdSense 代码（加载脚本应始终存在；广告位要等填了真实单元 ID）
 $html = (Invoke-WebRequest -Uri "$Url/" -UseBasicParsing -TimeoutSec 25).Content

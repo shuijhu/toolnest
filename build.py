@@ -635,6 +635,14 @@ def webpage_jsonld(title: str, desc: str, path: str) -> dict:
             "url": SITE["url"].rstrip("/") + "/",
         },
         "image": SITE["url"].rstrip("/") + og_path(path),
+        # 栏目页/法律页也标上作者主体：E-E-A-T 审核看的是「整站是谁在写」，
+        # 不是只看文章页。author 节点统一指向 /about/。
+        "author": author_node("/about/"),
+        "publisher": {
+            "@type": SITE["author_kind"],
+            "name": SITE["author"],
+            "url": SITE["url"].rstrip("/") + "/about/",
+        },
     }
 
 
@@ -715,6 +723,12 @@ def page_home() -> str:
             "url": SITE["url"],
             "description": SITE["description"],
             "inLanguage": "en",
+            "author": author_node("/about/"),
+            "publisher": {
+                "@type": SITE["author_kind"],
+                "name": SITE["author"],
+                "url": SITE["url"].rstrip("/") + "/about/",
+            },
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": f"{SITE['url'].rstrip('/')}/tools/?q={{search_term_string}}",
@@ -735,6 +749,7 @@ def page_home() -> str:
             "email": SITE["email"],
             "description": SITE["description"],
             "sameAs": [],
+            "founder": author_node("/about/"),
         },
         {
             "@context": "https://schema.org",
@@ -905,6 +920,7 @@ def page_tools_index() -> str:
         {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
+            "author": author_node("/about/"),
             "name": f"All free tools — {SITE['name']}",
             "url": SITE["url"].rstrip("/") + "/tools/",
             "description": "Every free browser-based calculator on ToolNest.",
@@ -1372,6 +1388,7 @@ someone else.</p>
         {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
+            "author": author_node("/about/"),
             "name": title,
             "url": SITE["url"].rstrip("/") + path,
             "description": desc,
@@ -1625,6 +1642,7 @@ def page_posts_index(kind: str, title: str, desc: str, path: str, intro: str,
         {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
+            "author": author_node("/about/"),
             "name": title,
             "url": SITE["url"].rstrip("/") + path,
             "description": desc,
@@ -1903,6 +1921,7 @@ def page_category(cid: str) -> str:
         {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
+            "author": author_node("/about/"),
             "name": c["title"],
             "description": desc,
             "url": base + path,
@@ -2023,6 +2042,7 @@ def page_categories_index() -> str:
         {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
+            "author": author_node("/about/"),
             "name": "Calculator categories",
             "url": base + "/categories/",
             "isPartOf": {"@type": "WebSite", "name": SITE["name"], "url": base + "/"},

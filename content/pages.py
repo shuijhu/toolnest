@@ -168,7 +168,7 @@ otherwise is worse than no calculator at all.</p>
         "nav": "Privacy Policy",
         "title": "Privacy Policy — ToolNest",
         "description": "How ToolNest handles data, cookies and third-party advertising, including Google AdSense.",
-        "updated": UPDATED,
+        "updated": "December 2026",
         "body": """
 <p><strong>Short version:</strong> the calculators on this site run in your browser and nothing
 you type is sent to us. We do use advertising and analytics cookies, set by Google, and this
@@ -207,6 +207,20 @@ choose to share the result, you are sharing it directly with whoever you send it
 </ul>
 <p>A "Privacy Choices" link may also appear in the footer of pages that carry advertising, letting
 you review and change your personalised advertising preferences.</p>
+
+<h3>How to manage your consent</h3>
+<p>Where you live in a region that requires prior consent for personalised advertising, a consent
+message appears the first time you open the site, before any advertising cookie is set. That
+message has two buttons: <strong>Accept</strong> and <strong>Reject</strong>. Choose either one and
+the site remembers your choice for future visits.</p>
+<p>Rejecting consent does not disable the tools. The calculators run on your own device either
+way — consent governs advertising cookies, not the arithmetic. If you reject and then decide you
+want to change your mind, the same consent banner can be reopened from the "Privacy Choices" link
+in the footer of any page that carries advertising, and your new answer replaces the old one.</p>
+<p>Two things worth separating: declining personalised ads is a browser-side setting that also
+applies to other sites you visit, while blocking cookies entirely is a browser or extension
+setting that can affect other parts of the web. If you use an extension that blocks third-party
+cookies, the advertising slots on this site will simply stay empty — the tools are unaffected.</p>
 
 <h2>4. Analytics</h2>
 <p>We may use privacy-conscious, aggregated analytics to understand which tools are useful and which
