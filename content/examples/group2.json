@@ -1,0 +1,86 @@
+{
+  "vat-calculator": {
+    "intro": "These examples show how a price splits into net and tax in both directions, and what the reverse-charge switch changes.",
+    "examples": [
+      {
+        "q": "I am a freelance developer in Germany and I quote a client 1,000.00 net before tax. What does the client pay at the 19% German rate, and how much of that total is tax?",
+        "a": "In net mode the tax is calculated on the net figure: 1,000.00 x 0.19 = 190.00. The gross total is 1,000.00 + 190.00 = 1,190.00. Tax as a share of gross is 190.00 / 1,190.00 x 100 = 15.97%, which is lower than 19% because the tax sits on top of the net amount. Total: $1,190.00",
+        "note": "The country preset only loads the rate; check that 19% applies to your supply."
+      },
+      {
+        "q": "A client paid 849.99 for software that includes US sales tax of 7.25%. How much of that is net revenue, and how much is tax I have to remit?",
+        "a": "In gross mode the net is pulled out first: 849.99 / (1 + 0.0725) = 792.53. The tax is the difference between the gross and the net, 849.99 - 792.53 = 57.46, and the gross total stays 849.99. Tax as a share of gross is 57.46 / 849.99 x 100 = 6.76%, not 7.25%. Net: $792.53. Tax: $57.46. Total: $849.99",
+        "note": "The output carries no currency symbol, so label the figures yourself on the invoice."
+      },
+      {
+        "q": "I invoice a VAT-registered business in another EU country. My net fee is 2,500.00 at 20% and I tick reverse charge. What do I invoice, and what do they pay?",
+        "a": "With reverse charge ticked the tax line is forced to zero after the calculation runs, so tax = 0.00 and the gross total equals the net amount, 2,500.00. The breakdown shows the applied rate as 0% (reverse charge), and the customer accounts for the tax on their own VAT return instead of paying it to you. Total: $2,500.00",
+        "note": "In extract-from-gross mode the switch still strips the tax first, so a 1,200.00 input returns 1,000.00; use net mode for reverse-charge invoices."
+      }
+    ],
+    "not_for": "It does not decide where a supply is treated as taking place, does not tell a 0% rate apart from an exempt supply, and does not verify a customer's VAT number or file anything. It also does no currency conversion, so convert the amount before you split it."
+  },
+  "loan-payment-calculator": {
+    "intro": "These examples price a mortgage and a business loan, then show what an extra monthly payment saves in interest.",
+    "examples": [
+      {
+        "q": "I am taking out a 200,000.00 mortgage at 5.5% for 30 years with monthly payments. What is my monthly payment, and how much interest do I pay in total?",
+        "a": "The periodic rate is 5.5 / 100 / 12 and the term is 30 x 12 = 360 payments, so payment = 200,000.00 x r / (1 - (1 + r)^-360) = 1,135.58 a month. Interest is charged on the remaining balance each period and the schedule runs the full 360 payments, so total interest is 208,808.08 and total repaid is 408,808.08. Monthly payment: $1,135.58. Total interest: $208,808.08",
+        "note": "No fees, insurance or early-repayment penalty are in the payment; add them to your cash need."
+      },
+      {
+        "q": "My lender charges 5.5% on the same 200,000.00 over 30 years. If I can find 200.00 a month, how much interest does that remove, and how much earlier do I clear the loan?",
+        "a": "The base payment stays 1,135.58 and the extra raises it to 1,335.58 a month, because the extra goes straight against the principal. The loan then clears in 254 periods instead of 360, and total interest falls from 208,808.08 to 138,639.78. The saving is 208,808.08 - 138,639.78 = 70,168.30, and the payoff moves forward by 8.83 years. Interest saved: $70,168.30",
+        "note": "The payoff date counts from today, not from your first payment, so treat it as a duration."
+      },
+      {
+        "q": "I am borrowing 50,000.00 for a delivery van at 8.5% over 5 years with monthly payments. What is the monthly payment, and what does the first year of interest look like?",
+        "a": "The periodic rate is 8.5 / 100 / 12 and the term is 5 x 12 = 60 payments, so payment = 50,000.00 x r / (1 - (1 + r)^-60) = 1,025.83 a month. Over all 60 payments the interest totals 11,549.59 and the total repaid is 61,549.59. In year one, 3,928.47 goes to interest and 8,381.45 goes to principal, so most of the first year's payments are still the lender's. Monthly payment: $1,025.83. Total interest: $11,549.59",
+        "note": "Business interest may be tax deductible, but no tax benefit is built into these numbers."
+      }
+    ],
+    "not_for": "It prices the loan itself and nothing else. Origination fees, mortgage insurance, property tax, early-repayment charges, interest-only periods and missed payments are not modelled, and the rate is held fixed for the whole schedule."
+  },
+  "job-offer-comparison": {
+    "intro": "These examples put two packages on one basis, showing how bonus, equity, commute and cost of living change the winner.",
+    "examples": [
+      {
+        "q": "I have two offers in the same city. One pays 80,000.00 base with a 10% bonus, the other 85,000.00 base with a 5% bonus. Nothing else differs. Which is worth more?",
+        "a": "Each offer becomes salary x (1 + bonus %). Offer A is 80,000.00 x 1.10 = 88,000.00. Offer B is 85,000.00 x 1.05 = 89,250.00. With both cost-of-living indexes at 100 the adjusted figures are unchanged, so Offer B wins by 89,250.00 - 88,000.00 = 1,250.00, or 1.4% of Offer B. At a 30% estimated tax rate and no other benefits, the monthly net line reads 5,206.25. Better offer: Offer B by $1,250.00",
+        "note": "The percentage difference is measured against Offer B and rounded to one decimal, so the verdict line is the one to trust."
+      },
+      {
+        "q": "A remote role pays 85,000.00 with no bonus in a city I know, and a local job pays 120,000.00. If the local city has a cost-of-living index of 130, which offer is actually better?",
+        "a": "The index divides each cash total, so the local job adjusts to 120,000.00 / (130 / 100) = 92,307.69 while the remote role stays at 85,000.00. Offer B still wins by 92,307.69 - 85,000.00 = 7,307.69, or 7.9% of Offer B, so 35,000.00 of extra cash is worth 7,307.69 once the index divides it. At a 30% estimated tax rate and no other benefits, monthly net reads 5,384.62. Better offer: Offer B by $7,307.69",
+        "note": "The index is your input, not the tool's data, so check it against the rents you actually face."
+      },
+      {
+        "q": "I have two offers with equity and a pension match. One is 110,000.00 base with a 10% bonus, 20,000.00 of equity, a 5,000.00 match and 3,600.00 of commuting costs. The other is 105,000.00 base with a 15% bonus, 10,000.00 of equity, a 4,000.00 match and 2,400.00 of commuting. Both are in the same city. Which one is worth more?",
+        "a": "Offer A cash is 110,000.00 x 1.10 + 20,000.00 + 5,000.00 - 3,600.00 = 142,400.00. Offer B cash is 105,000.00 x 1.15 + 10,000.00 + 4,000.00 - 2,400.00 = 132,350.00. With both indexes at 100, Offer A leads by 10,050.00, or 7.6% of Offer B. The shared commute time cost is 2 x 52 x 65 = 6,760.00 and is not deducted from either total. At a 28% estimated tax rate and no other benefits, monthly net reads 8,544.00. Better offer: Offer A by $10,050.00",
+        "note": "Equity is entered as an annual cash value you assert; no vesting, liquidity or tax on exercise is modelled."
+      }
+    ],
+    "not_for": "It compares packages, not jobs. It ships no cost-of-living data, no equity valuation and no benefits pricing beyond the employer match, and it does no currency conversion."
+  },
+  "payroll-calculator": {
+    "intro": "These examples turn gross pay into take-home pay and show the employer cost sitting behind the same salary.",
+    "examples": [
+      {
+        "q": "I am offered a 60,000.00 gross salary. Assuming a 20% income tax rate, 7.5% social security and no other deductions, what lands in my account, and what does the company pay if it contributes 15%?",
+        "a": "Gross per year is 60,000.00. Income tax is 60,000.00 x 0.20 = 12,000.00 and social security is 60,000.00 x 0.075 = 4,500.00, so 16,500.00 leaves the salary. Net take-home is 60,000.00 - 12,000.00 - 4,500.00 = 43,500.00, an effective take-home rate of 72.5%. Employer cost is 60,000.00 x 1.15 = 69,000.00. Take-home: $43,500.00. Employer cost: $69,000.00",
+        "note": "Flat rates only: no brackets, no wage-base cap and no state tax, so treat the figure as a planning number."
+      },
+      {
+        "q": "My client pays 35.00 an hour. With a 20% income tax rate and a 7.5% social security rate, what is my real hourly pay once a full-time year is converted to 2,080 hours?",
+        "a": "Each hour costs 35.00 x 0.20 = 7.00 in tax and 35.00 x 0.075 = 2.63 in social security, leaving 25.38 an hour. At 2,080 hours that is 72,800.00 of annual gross and 52,780.00 of annual take-home. The company cost at a 15% employer contribution is 72,800.00 x 1.15 = 83,720.00. Take-home per hour: $25.38. Annual take-home: $52,780.00",
+        "note": "The per-hour option assumes 2,080 hours a year, so unpaid holiday weeks are not included."
+      },
+      {
+        "q": "I am paid 5,000.00 gross a month. With a 25% income tax rate, 8% social security and a 300.00 pension contribution each month, what do I actually receive, and what does my employer cost for the year at a 16% contribution rate?",
+        "a": "Each month, tax is 5,000.00 x 0.25 = 1,250.00 and social security is 5,000.00 x 0.08 = 400.00, leaving 3,350.00 before the 300.00 pension deduction and 3,050.00 after it. Over 12 months that is 60,000.00 gross and 36,600.00 take-home, an effective rate of 61.0%. Employer cost is 60,000.00 x 1.16 = 69,600.00. Monthly take-home: $3,050.00. Annual take-home: $36,600.00",
+        "note": "Other deductions are taken after tax, and each one must be entered per period, not per year."
+      }
+    ],
+    "not_for": "It applies flat percentages to gross and does not model real withholding, brackets, a W-4, Medicare, wage-base caps, pre-tax versus post-tax treatment, benefits or overtime. It is a planning estimate, not a payslip."
+  }
+}

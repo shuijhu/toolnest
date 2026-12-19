@@ -1,0 +1,9 @@
+dist/
+.wrangler/
+.edge-profile/
+__pycache__/
+*.pyc
+*.bak
+_p*.py
+_*.py
+.env

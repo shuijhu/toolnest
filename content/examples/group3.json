@@ -1,0 +1,86 @@
+{
+  "overtime-pay-calculator": {
+    "intro": "Three worked weeks showing how a premium multiplier applies to the hourly rate, and why the blended rate is far below the premium rate.",
+    "examples": [
+      {
+        "q": "I earn $25 an hour, work 40 regular hours a week, and usually pick up 8 hours of overtime at time-and-a-half. What does that week pay me, and what is my real rate across all 48 hours?",
+        "a": "Straight time is 25 x 40 = $1,000.00. Overtime is 25 x 1.5 x 8 = $300.00, so the week pays $1,300.00 across 48 hours. The blended rate is 1,300.00 / 48 = $27.08, not the $37.50 the premium hours look like on their own. At 52 weeks the year comes to 1,300.00 x 52 = $67,600.00. Total per week: $1,300.00",
+        "note": "These are the default inputs, including the 1.5 multiplier, which is a contract term you supply rather than a legal rate."
+      },
+      {
+        "q": "My base rate is $30 an hour. Last week I worked my usual 40 hours, 8 hours at time-and-a-half and 4 hours at double time. What did that week pay, and what is my effective rate over all 52 hours?",
+        "a": "Straight time is 30 x 40 = $1,200.00. The 8 premium hours pay 30 x 1.5 x 8 = $360.00, and the 4 double-time hours pay 30 x 2 x 4 = $240.00. The week totals 1,200.00 + 360.00 + 240.00 = $1,800.00 over 52 hours, so the effective rate is 1,800.00 / 52 = $34.62. At 52 weeks that pattern is $93,600.00 a year. Total per week: $1,800.00",
+        "note": "Double time is hard-wired at twice the rate, so the multiplier field applies only to the 8 premium hours."
+      },
+      {
+        "q": "My contract pays $32 an hour and adds a 25% weekend premium. I work 40 regular hours plus 6 weekend hours each week. What do I earn, and what is my effective rate over 46 hours?",
+        "a": "Enter the weekend hours with a 1.25 multiplier. Straight time is 32 x 40 = $1,280.00, and the 6 premium hours pay 32 x 1.25 x 6 = $240.00, so the week totals $1,520.00 across 46 hours. The blended rate is 1,520.00 / 46 = $33.04. At 52 weeks the annual figure is 1,520.00 x 52 = $79,040.00. Total per week: $1,520.00",
+        "note": "The premium tile shows the pay of the premium hours, so the extra above straight time is only $48.00."
+      }
+    ],
+    "not_for": "It does not decide which hours are premium: you supply the split between regular, overtime and double time. It applies no taxes, deductions or thresholds, and it never checks your contract or local law."
+  },
+  "sla-uptime-calculator": {
+    "intro": "Three uptime calculations turned into minutes of allowed downtime, failed requests, and the speed at which a bad week spends the budget.",
+    "examples": [
+      {
+        "q": "Our contract promises 99.9% uptime measured over a 30-day month, and we serve about 1,000,000 requests a month. How much downtime may we take, how many failed requests does that allow, and what does a burn rate of 10 do?",
+        "a": "Unavailability is 1 - 99.9/100 = 0.001. A 30-day month is 2,592,000 seconds, so allowed downtime is 2,592,000 x 0.001 = 2,592 seconds, or 43.2 minutes. The request allowance is 1,000,000 x 0.001 = 1,000 failed requests. Split into four incidents that is 11 minutes each, and at a burn rate of 10 the budget is gone in 72.0 hours. Total allowed downtime: 43.2 min per month",
+        "note": "A month here is exactly 30 days and a year exactly 365 days, so calendar months are never used."
+      },
+      {
+        "q": "A customer asked for 99.95% availability measured over a full year. We handle 2,000,000 requests a month. How much downtime can we take across the year, and how many requests may fail?",
+        "a": "Unavailability is 1 - 99.95/100 = 0.0005. A 365-day year is 31,536,000 seconds, so allowed downtime is 31,536,000 x 0.0005 = 15,768 seconds, which prints as 4.38 hours, or 0.182 days a year. The request allowance is 2,000,000 x 0.0005 = 1,000 failed requests a month. At a burn rate of 1 the budget lasts 8760.0 hours. Total allowed downtime: 4.38 h per year",
+        "note": "The request count is monthly and is not rescaled for a yearly window, so the failure allowance stays monthly."
+      },
+      {
+        "q": "If we measured the same 99.9% target over a single day instead of a month, how much downtime would we be allowed, and what would a burn rate of 5 do to it?",
+        "a": "A day is 86,400 seconds, so allowed downtime is 86,400 x 0.001 = 86.4 seconds, which the page prints as 1.4 min per day. The seconds row shows 86 s and the hours row 0.02 h. With 1,000,000 requests a month the failure allowance is still 1,000, because the request field is monthly and never rescaled. At a burn rate of 5 the day budget lasts 4.8 hours. Total allowed downtime: 1.4 min per day",
+        "note": "Splitting 1.44 minutes into four incidents rounds to 0 min, so that row is useless in a day window."
+      }
+    ],
+    "not_for": "It does not choose your service level indicator, implement multi-window burn-rate alerting, or exclude planned maintenance and client-side errors. It does not track downtime you have already spent, and it uses 30-day months and 365-day years rather than calendar ones."
+  },
+  "json-formatter": {
+    "intro": "Three payloads showing exactly what comes back from the browser parser: a formatted document, its statistics, and the message when it refuses.",
+    "examples": [
+      {
+        "q": "Our API returned this on a single line: {\"id\":42,\"tags\":[\"a\",\"b\"],\"active\":true}. What does the formatted result look like, and what do the counters report?",
+        "a": "Press Format and the same document comes back re-printed with two-space indentation: the id and active keys on their own lines, and the two tags each indented inside the array. Minify collapses that identical document back to one line. The status line reports 1 object, 1 array and 3 keys, the depth counter shows 3 levels, and the size counter reads 40 characters, which is the input length rather than the 66-character formatted result.",
+        "note": "The root object counts as level 1 and leaf values count too, so even a flat document reports depth 2."
+      },
+      {
+        "q": "My request body is {\"a\":1,} and the endpoint rejects it. What error message will I see, and where does it point?",
+        "a": "The parser refuses the trailing comma and the page shows the engine's own text: Expected double-quoted property name in JSON at position 7 (line 1 column 8). The Valid JSON tile turns to No, the Keys and Max depth tiles reset to a dash, and the size counter still reports the 8 characters you pasted. Because nothing parsed, the result box is cleared rather than filled with a guess.",
+        "note": "A trailing comma before a closing brace is the most common cause, and single quotes come next."
+      },
+      {
+        "q": "A teammate wrote {'a':1} with single quotes instead of double. What will the page tell me, and will it still format the file?",
+        "a": "Single quotes are not valid JSON, so the parse throws and the page shows: Expected property name or '}' in JSON at position 1 (line 1 column 2). The Valid JSON tile turns to No and the result box is cleared, because there is no parsed value to print. Change the quotes to double quotes and press Format again, and you get the ordinary two-space indented document.",
+        "note": "The line and column come from the engine's own offset, so they point at the character as you typed it."
+      }
+    ],
+    "not_for": "It checks syntax only, not your schema: a payload missing required fields is still reported as valid. It does not strip comments, resolve $ref, decode base64, diff two documents, or stream very large files."
+  },
+  "meeting-cost-calculator": {
+    "intro": "Three meetings priced from headcount, loaded hourly rate and booked length, with the pre-meeting overhead added once for every attendee.",
+    "examples": [
+      {
+        "q": "Our weekly team meeting has 8 people including me, our loaded rate is $65 an hour, and it runs 60 minutes every week for 46 weeks. What does one meeting cost, and what does the year cost?",
+        "a": "Effective minutes are 60 + 5 = 65, so the meeting prices 65/60 of an hour. The combined hourly rate of the room is 8 x 65 = $520.00, giving 520.00 x 65/60 = $563.33 per meeting. Weekly that is $563.33, and across 46 weeks it is 563.33 x 46 = $25,913.33 a year. Cost per attendee is $70.42. Total per meeting: $563.33",
+        "note": "This is the default row, including the 5-minute pre and post allowance; enter 10 if you lose five minutes at each end."
+      },
+      {
+        "q": "A 30-minute stand-up with 4 people at a $50 loaded rate runs 5 times a week for 52 weeks. What does one stand-up cost, and what does a year of them cost?",
+        "a": "Effective minutes are 30 + 5 = 35, so each stand-up prices 35/60 of an hour for each of the 4 people. The combined rate is 4 x 50 = $200.00, giving 200.00 x 35/60 = $116.67 per meeting. Five a week is $583.33, and across 52 weeks that is $30,333.33 a year. Cost per attendee is $29.17. Total per meeting: $116.67",
+        "note": "The 5-minute overhead adds 16.7% to a 30-minute slot, against 8.3% on an hour-long meeting."
+      },
+      {
+        "q": "Six people at a $75 loaded rate meet for 60 minutes each week, and everyone really loses 5 minutes before and 5 minutes after. What does that meeting cost?",
+        "a": "The pre and post field is added to the booked length once, so 60 + 10 = 70 effective minutes. The combined hourly rate is 6 x 75 = $450.00, giving 450.00 x 70/60 = $525.00 per meeting. That is $525.00 a week and 525.00 x 46 = $24,150.00 a year. Cost per attendee is $87.50, and trimming 15 minutes would save $112.50 each time. Total per meeting: $525.00",
+        "note": "With 5 minutes of overhead the same meeting is $487.50; the extra $37.50 is the cost of the second five minutes."
+      }
+    ],
+    "not_for": "It measures nothing: it does not know who attended, what the meeting decided, or whether a written update would have been cheaper. It has no calendar connection and no productivity modelling, so treat the output as the price of the room rather than a verdict on the meeting."
+  }
+}

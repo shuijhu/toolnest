@@ -1,0 +1,86 @@
+{
+  "word-counter": {
+    "intro": "Three worked examples showing how whitespace splitting, the 225 and 130 word rates and the stop list produce the numbers on screen.",
+    "examples": [
+      {
+        "q": "If I paste \"Bob's 30-minute plan isn't ready. Don't wait.\", how many words, characters and sentences does it report?",
+        "a": "Splitting on whitespace gives 7 words: Bob's, 30-minute, plan, isn't, ready., Don't and wait. The raw string is 45 characters, 39 of them without spaces, and the sentence rule closes on the two full stops for 2 sentences. The cleaned tokens give 7 unique words, an average length of 5.3 characters, and 30-minute as the longest at 9 characters. Total: 7 words, 45 characters with spaces.",
+        "note": "The split is on whitespace only, so a contraction or a hyphenated pair counts as one word."
+      },
+      {
+        "q": "My draft is exactly 225 words. What reading and speaking time does it show?",
+        "a": "Reading time divides the word count by 225 words per minute, so 225 divided by 225 is 1 minute exactly and the row shows 1 min. Speaking time divides by 130 words per minute, so 225 divided by 130 is 1.7308 minutes, which rounds to one decimal place as 1.7 min. One word fewer flips the reading display: 224 divided by 225 is 0.9956 minutes, which is 59.7 seconds and rounds up to 60 sec. Total: reading 1 min, speaking 1.7 min.",
+        "note": "Under a minute the row shows whole seconds rounded up; from one minute it switches to minutes with one decimal."
+      },
+      {
+        "q": "For \"Every invoice needs a due date, and every invoice needs a purchase order. The due date decides when the invoice is late.\", which words reach the keyword table and what density do they get?",
+        "a": "The text is 22 words, so a count of 3 is 3 divided by 22, times 100 = 13.6%, and a count of 2 is 9.1%. The table leads with invoice at 3, then date, due, every and needs at 2 each. Stop words such as the, and, when and is are dropped, and any token of two characters or fewer never qualifies. The paste also gives 120 characters with spaces, 99 without, 2 sentences and 14 unique words. Total: invoice 13.6%, the next four 9.1%.",
+        "note": "Density divides by the total word count of 22, not by the number of rows in the table."
+      }
+    ],
+    "not_for": "It does not detect language, count syllables or score readability, and it never strips Markdown or HTML, so pasted markup inflates every figure. It also cannot tell you how fast a particular audience reads."
+  },
+  "timezone-meeting-planner": {
+    "intro": "Three worked examples showing how one date and two working windows turn into shared, partial and empty hours.",
+    "examples": [
+      {
+        "q": "I am in New York and my colleague is in London, both working 09:00 to 17:00. On 8 December 2026, what overlap do we get?",
+        "a": "London is 5 hours ahead of New York on that date, so a New York hour maps to a London hour five higher. The overlap is 8 minus 5, which is 3 hours, and the table marks 3 rows good: 09:00, 10:00 and 11:00 New York, which are 14:00, 15:00 and 16:00 London. A 60-minute meeting fits inside any of those rows. Total: 3 shared hours, earliest at 09:00 New York and 14:00 London.",
+        "note": "The end hour is exclusive, so 17:00 falls outside the window, and only whole hours are tested."
+      },
+      {
+        "q": "A team in Shanghai and a partner in Los Angeles both work 09:00 to 17:00. Is there any hour that works on 8 December 2026?",
+        "a": "Shanghai is UTC+8 and Los Angeles is UTC-8, so the separation is 16 hours and the overlap is 8 minus 16, which is 0. The table reports 0 good rows, 16 partial and 8 bad. Shanghai 09:00 is 17:00 on the previous day in Los Angeles, and Shanghai 16:00 is 00:00 the same day there. Total: 0 shared hours.",
+        "note": "The Los Angeles column marks rows that land on the previous calendar day, and with no good row you need a written update."
+      },
+      {
+        "q": "Same New York and London setup, but on 10 March 2026. Does the daylight saving change give us more time?",
+        "a": "On 10 March 2026 New York has moved to UTC-4 while London is still UTC+0, so the separation falls from 5 hours to 4 and the overlap becomes 4 hours. The table marks 4 good rows: 09:00 to 12:00 New York, which are 13:00 to 16:00 London. Total: 4 shared hours, one more than in December.",
+        "note": "Offsets come from the IANA database for the date you pick, so re-check the same slot around both changeover dates."
+      }
+    ],
+    "not_for": "There is no meeting-length field, no calendar invite and no fairness advice, and a window such as 22:00 to 06:00 cannot be entered. Only 25 fixed zones are offered, so 45-minute offsets are missing."
+  },
+  "percentage-calculator": {
+    "intro": "Three worked examples, one per mode, showing how a rate, a part and a change each become a single number.",
+    "examples": [
+      {
+        "q": "A client owes $1,260.00 and the late fee is 7.5%. How much is the fee?",
+        "a": "The rate applies to the amount: 1,260.00 divided by 100 is 12.60, and 12.60 times 7.50 is 94.50. The result line shows 94.50 and the decimal row repeats the same figure, because this mode returns a number rather than a percentage. Total: $94.50.",
+        "note": "The page opens on this tab with 15 and 200 pre-filled, so replace both boxes with your rate and your amount."
+      },
+      {
+        "q": "A $360.00 setup fee is charged inside a $2,400.00 quarterly retainer. What percentage of the retainer is that?",
+        "a": "This mode divides the part by the whole: 360.00 divided by 2,400.00 is 0.15, and 0.15 times 100 is 15.00%. The result is printed with a percent sign and two decimals, while the decimal row shows a bare 15.00 with no sign. Total: 15.00%.",
+        "note": "Here Value A is the part and Value B is the whole, the reverse of the X % of Y tab."
+      },
+      {
+        "q": "Monthly subscriptions moved from $1,260.00 to $1,449.30. What is the percentage change?",
+        "a": "The old value is the base: 1,449.30 minus 1,260.00 is 189.30, and 189.30 divided by 1,260.00 gives 0.150238. Times 100 that is 15.0238, which rounds to two decimals as 15.02%. The working line prints the same rounded figure and the decimal row shows a bare 15.02. Total: 15.02%.",
+        "note": "A zero in the old value returns 0.00% instead of an error, and this reports relative change, not percentage points."
+      }
+    ],
+    "not_for": "It does no compounding, no currency conversion and no rounding control, and it cannot strip tax out of a VAT-inclusive price. Both percentage modes return 0.00% when the base is zero instead of raising an error."
+  },
+  "unit-converter": {
+    "intro": "Three worked examples showing the fixed factor behind a length, a weight and a temperature conversion, and where rounding happens.",
+    "examples": [
+      {
+        "q": "A marathon is 26.2 miles. How many kilometres is that?",
+        "a": "A length conversion multiplies by the source factor and divides by the target factor: 26.2 miles times 1,609.344 metres, divided by 1,000 metres per kilometre, gives 42.1648128. The result line rounds to two decimals, so it prints 42.16 kilometre, and the base row shows 42,164.81 m. Total: 42.16 kilometre.",
+        "note": "One mile is exactly 1,609.344 metres, so the figure is exact and only the two-decimal display rounds it."
+      },
+      {
+        "q": "A courier says the parcel weighs 12 pounds. How many kilograms is that?",
+        "a": "Weight uses the fixed factor of 0.45359237 kg per pound: 12 times 0.45359237 = 5.44310844 kg. The result line shows 5.44 kilogram, the value row repeats 12.00 pound, and the base row confirms the same value in kilograms. Nothing is rounded until the display, so the stored number keeps all its digits. Total: 5.44 kilogram.",
+        "note": "The value box takes a bare number, so type 12 and pick pound in the From box and kilogram in the To box."
+      },
+      {
+        "q": "What is 38 degrees Celsius in Fahrenheit?",
+        "a": "Temperature is the one conversion with an offset, so the formula is (C times 9, divided by 5, plus 32): 38 times 9 is 342, divided by 5 is 68.4, and 68.4 plus 32 is 100.4. The result line prints 100.40 fahrenheit and the base row shows 38.00 celsius. Total: 100.40 fahrenheit.",
+        "note": "The scales meet at minus 40, where -40 C is also -40 F, and the base row uses the same two decimals."
+      }
+    ],
+    "not_for": "It covers seven families only, with no area, energy, power, pressure, currency or calendar zones, and no imperial volume. The fixed two-decimal display hides precision, so 1 GB reads as 0.00 TB."
+  }
+}

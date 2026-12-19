@@ -1,0 +1,86 @@
+{
+  "invoice-generator": {
+    "intro": "How line items, a flat discount and a tax rate combine into the total due, including the rounding and clamping that change printed figures.",
+    "examples": [
+      {
+        "q": "I bill a client each month: a retainer line at $1,500, twelve development hours at $95 each and two discovery workshops at $640. I agreed a $200 discount and their tax rate is 20%. What does the client owe?",
+        "a": "Subtotal = 1 x 1,500 + 12 x 95 + 2 x 640 = 1,500 + 1,140 + 1,280 = 3,920.00. The 200.00 discount leaves 3,720.00 taxable. Tax at 20% is 744.00, so the total is 3,720.00 + 744.00 = 4,464.00. Total: $4,464.00",
+        "note": "The discount is a flat currency amount, not a percentage, and a discount larger than the subtotal clamps the taxable amount to zero."
+      },
+      {
+        "q": "I billed a client for 1.5 hours of layout work at $63.33 an hour, with 20% tax and no discount. What total should I put on the document?",
+        "a": "One line of 1.5 hours at 63.33 gives 94.995, which prints as 95.00. The taxable amount stays 94.995, tax at 20% is 18.999, and the total is 113.994, printed as 113.99. The printed line and tax add to 114.00, so the document is a cent out. Total: $113.99",
+        "note": "Totals are rounded only when printed, so the printed lines can add up to one cent more than the printed total."
+      },
+      {
+        "q": "A coffee roaster bills a cafe for 180 kg of beans at $14.50 a kg, with 8% tax and no discount. What goes on the bill as the total due?",
+        "a": "The single line is 180 x 14.50 = 2,610.00, so the subtotal is 2,610.00. With no discount the taxable amount stays 2,610.00. Tax at 8% is 2,610.00 x 0.08 = 208.80, and the total is 2,610.00 + 208.80 = 2,818.80. Total: $2,818.80",
+        "note": "One flat tax rate applies to the whole invoice, so mixed-rate items have to be split across separate invoices."
+      }
+    ],
+    "not_for": "It does not convert currency, track late payments or store client records: the currency picker only swaps the symbol and the printout is the only copy of the invoice. It also does not check that a rate is profitable, so price the work separately before you send it."
+  },
+  "freelance-rate-calculator": {
+    "intro": "Three worked examples turn a take-home target, costs, tax and billable hours into the hourly rate you must charge.",
+    "examples": [
+      {
+        "q": "I want to earn $60,000 after tax this year, my business costs run to $6,000 and I pay 30% tax. I reserve a 20% profit margin, bill 25 hours a week for 46 weeks and spend another 15 hours a week on admin. What hourly rate do I need?",
+        "a": "Adding costs to your take-home gives 66,000. Grossing that up for 30% tax: 66,000 / 0.70 = 94,285.71. Reserving a 20% profit margin on revenue: 94,285.71 / 0.80 = 117,857.14 of revenue. Billable hours are 25 x 46 = 1,150, so the required rate is 117,857.14 / 1,150 = 102.48 per hour, and the day rate is 819.88. Required hourly rate: $102.48",
+        "note": "The default billable hours is 25 per week; the effective rate divides the same revenue by all 40 working hours and comes to $64.05."
+      },
+      {
+        "q": "My target is still $60,000 take-home with $6,000 of costs, 30% tax and a 20% profit margin across 46 working weeks, but I can now only bill 20 hours a week alongside 15 admin hours. What rate must I charge?",
+        "a": "The tax and margin steps do not change: 66,000 / 0.70 = 94,285.71, then / 0.80 = 117,857.14 of revenue needed. Billable hours fall to 20 x 46 = 920, so the required rate is 117,857.14 / 920 = 128.11 per hour and the 8-hour day rate becomes 1,024.84. Required hourly rate: $128.11",
+        "note": "Total working hours stay at 1,610, so the effective rate rises to $73.20 even though the revenue target is identical."
+      },
+      {
+        "q": "I teach design courses part time and want $45,000 after tax with $3,000 of costs, 25% tax and a 10% profit margin. Over 46 working weeks I can bill 12 hours a week and spend 8 hours a week on admin and marketing. What should my hourly rate be?",
+        "a": "Take-home plus costs is 48,000. Grossing up for 25% tax gives 48,000 / 0.75 = 64,000.00, and adding a 10% profit margin on revenue gives 64,000.00 / 0.90 = 71,111.11 to invoice. Billable hours are 12 x 46 = 552, so the required rate is 71,111.11 / 552 = 128.82 per hour, and the 8-hour day rate is 1,030.60. Required hourly rate: $128.82",
+        "note": "Business costs are grossed up for tax at the same rate as your pay, so $3,000 of costs carries $1,000 of tax."
+      }
+    ],
+    "not_for": "It works backwards from an income target, so it cannot price a fixed-scope project or value-based work. The tax field is one blended percentage you set rather than a jurisdiction's brackets, and it says nothing about when quarterly tax payments land."
+  },
+  "profit-margin-calculator": {
+    "intro": "Worked examples separate margin from markup and back-solve the price needed for a target margin, in both revenue and cost mode.",
+    "examples": [
+      {
+        "q": "Our hardware reseller brought in $10,000 of sales last quarter with $6,000 of stock and $1,500 of other running costs. What gross margin, markup and net margin does that give us, and what price would hit a 40% margin?",
+        "a": "Gross profit is 10,000 - 6,000 = 4,000.00, which is 40.00% of revenue as gross margin and 66.67% of cost as markup. After 1,500 of other operating costs, net profit is 2,500.00, a 25.00% net margin. Back-solving from the full 7,500 cost base at a 40% target gives 7,500 / 0.60 = 12,500.00. Price needed: $12,500.00",
+        "note": "In revenue mode the back-solve targets net margin because operating costs sit in the denominator, so the gross margin at that price is 52%."
+      },
+      {
+        "q": "A photographer's session costs her $500 in prints and travel. She wants a 40% margin on the price she charges the client. What price should she quote, and what markup does that represent?",
+        "a": "In cost mode the price is the back-solve: 500 / (1 - 0.40) = 500 / 0.60 = 833.3333, which prints as 833.33. Gross profit is then 833.33 - 500 = 333.33, a 40.00% gross margin, and the same profit over the 500 cost is a 66.67% markup. Price needed: $833.33",
+        "note": "A 50% markup on the same $500 cost gives $750.00, which is only a 33.33% margin."
+      },
+      {
+        "q": "A design studio bills $250,000 in fees a year with $100,000 of direct project costs and $60,000 of operating expenses. What gross margin, markup and net margin does that produce?",
+        "a": "Gross profit is 250,000 - 100,000 = 150,000.00, which is 60.00% of revenue and a 150.00% markup on cost. Deducting 60,000 of operating costs leaves 90,000.00 net profit, a 36.00% net margin. At the 40% target the back-solve uses the 160,000 total cost base, giving 160,000 / 0.60 = 266,666.67. Price needed: $266,666.67",
+        "note": "All figures are pre-tax, and the target margin field is hidden in revenue mode but still drives the back-solve."
+      }
+    ],
+    "not_for": "It works on one blended cost, with no tax, no currency handling, no inventory and no product mix, so it cannot tell you which of several products carries the business. It also cannot set a freelance hourly rate, because it has no billable-hours or tax inputs."
+  },
+  "break-even-calculator": {
+    "intro": "Worked examples show how fixed costs divide by contribution to give the break-even point, in both units and billable hours.",
+    "examples": [
+      {
+        "q": "A small print shop has $4,000 of fixed costs a month and sells mugs at $99 each, with $39 of variable cost per mug. It sells 60 a month. How many mugs does it need to sell, and is it there yet?",
+        "a": "Contribution per mug is 99 - 39 = 60.00, so break-even is 4,000 / 60 = 66.67 mugs, rounded up to 67 to sell whole units. Break-even revenue at the exact quantity is 6,600.00. At 60 mugs the revenue is 5,940.00 and profit is 5,940 - 4,000 - (60 x 39) = -400.00, so the shop is 10% below break-even. Break-even volume: 67 units / month",
+        "note": "Break-even revenue comes from the unrounded 66.67 quantity, so 67 x 99 is 6,633 while the page shows 6,600.00."
+      },
+      {
+        "q": "A consultancy has $4,000 of monthly fixed costs, bills $80 an hour and can deliver 100 billable hours a month. How many hours cover the fixed costs, and what headroom is there?",
+        "a": "In services mode the variable cost is zero, so contribution per hour is 80.00. Break-even is 4,000 / 80 = 50 hours, and break-even revenue is 50 x 80 = 4,000.00. At 100 billable hours the revenue is 8,000.00 and the profit is 8,000 - 4,000 = 4,000.00, which is 100% headroom and a 50% margin of safety. Break-even volume: 50 hours / month",
+        "note": "Hours mode sets variable cost to zero, so the contribution ratio always reads 100.0%; use units mode if direct costs scale with the hours."
+      },
+      {
+        "q": "A membership site charges $19 a month with $3 of payment and support cost per member. Fixed costs are $3,500 a month and there are 300 members. How many members cover the fixed costs, and how much room is there?",
+        "a": "Contribution per member is 19 - 3 = 16.00, so break-even is 3,500 / 16 = 218.75, rounded up to 219 members. Break-even revenue at the exact quantity is 4,156.25. At 300 members the revenue is 5,700.00 and the profit is 5,700 - 3,500 - (300 x 3) = 1,300.00, which is 37% headroom and a 27% margin of safety. Break-even volume: 219 members / month",
+        "note": "The contribution ratio is 16 / 19 = 84.2%, and headroom is measured against break-even while margin of safety is measured against volume."
+      }
+    ],
+    "not_for": "It handles one product line or one hourly rate at a time, with no tax, no seasonal demand and no capacity ceiling, so the point it reports can be unreachable. In services mode variable cost is fixed at zero, which understates break-even hours when direct costs scale with the work."
+  }
+}

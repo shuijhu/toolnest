@@ -1,0 +1,20 @@
+# Cloudflare 部署配置（Workers 静态资源）
+#
+# 线上站点：https://toolsnest.site
+#   zone      : toolsnest.site（NS = lilith/tate.ns.cloudflare.com）
+#   worker    : plain-butterfly-273b（Workers 自定义域名绑定 toolsnest.site）
+#   部署方式  : wrangler deploy（把 dist/ 作为静态资源整体上传）
+#
+# 注意：not_found_handling = "404-page" 会用 dist/404.html 作为 404 页面，
+# 与线上现有行为一致（未命中路径返回 404 状态码 + 自定义 404 页）。
+#
+# 另有一个 Pages 项目 toolnest（toolnest-4qq.pages.dev）作为备用镜像，
+# 部署命令见 README §6。
+
+name = "plain-butterfly-273b"
+compatibility_date = "2026-12-09"
+preview_urls = false
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"
