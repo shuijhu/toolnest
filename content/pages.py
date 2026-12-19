@@ -79,6 +79,18 @@ against the code of the tool it describes. The sources behind each page are list
 of the page and collected in the <a href="/sources/">source index</a>. The full process is set
 out in the <a href="/editorial-policy/">editorial policy</a>.</p>
 
+<h2>The code is public</h2>
+<p>The entire site — every calculator, every article, and the script that builds both — is
+published as open source at <a href="{{GITHUB_URL}}" rel="noopener">{{GITHUB_URL}}</a> under the
+MIT licence. You can read the exact formula a tool uses, check the arithmetic yourself, run the
+whole site on your own machine, and see the full history of what changed and when. If a number on
+this site is wrong, the reason is in the source, not behind it.</p>
+<p>This is not a gesture of transparency; it is the point. A calculator you cannot inspect is just
+an answer you have to trust, and we are asking you to trust ours for money. Every worked example
+published on this site is re-verified against the live tool with a headless browser, and the
+verification script is in the repository too — so you can re-run the check and disagree with us in
+public if you like.</p>
+
 <h2>Corrections</h2>
 <p>If you find a calculation error, <a href="/contact/">tell us</a>. We will fix it and note the
 change on the page. Corrections to published guides are made openly, with the date the page was
@@ -467,6 +479,10 @@ source for your country.</p>
 the <a href="/sources/">full source index</a>. We link to the authority itself — the statute, the
 agency, the standards document — rather than to a summary of it. Where we could not find a
 primary source, the figure appears as a stated assumption instead of a citation.</p>
+<p>The pages themselves are built from a public source repository at
+<a href="{{GITHUB_URL}}" rel="noopener">{{GITHUB_URL}}</a>. The text you are reading, the
+calculator it describes and the script that puts them online are all there, with the complete
+commit history — so a claim can be traced back to the exact revision that made it.</p>
 
 <h2>Corrections</h2>
 <p>If you find an error, <a href="/contact/">tell us</a>. We will fix it and note the change on
@@ -567,6 +583,17 @@ would rather say so on the page than let a wrong number travel.</p>
 used and the result you got. We will reproduce it, fix it if it is a bug, and correct the page
 if the documentation was the thing that was wrong. Bugs in the calculation are fixed as bugs;
 they are not quietly adjusted to match a worked example.</p>
+
+<h2>Where the code lives</h2>
+<p>Every tool, every article and the build script that produces them are published as open source
+at <a href="{{GITHUB_URL}}" rel="noopener">{{GITHUB_URL}}</a> under the MIT licence. That
+repository contains the full history of the site, so you can see when a formula changed, read the
+diff that changed it, and run the build yourself.</p>
+<p>The verification described above is automated, not just promised. Each of the worked examples
+published across this site is checked against the live calculator in a headless browser and the
+results compared field by field; the script that does it is in the same repository, and every
+change to a tool has to keep that check green. If a calculation is wrong, it is a failing test
+rather than a surprise you find yourself.</p>
 
 <h2>Why it is all client-side</h2>
 <p>Running in the browser means no data leaves your device, the tools work offline once the page

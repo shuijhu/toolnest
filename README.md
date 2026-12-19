@@ -7,7 +7,7 @@ Live site: **https://toolsnest.site**
 ![ToolNest homepage](docs/screenshot-home.png)
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/OWNER/toolnest/actions)
+[![build](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/shuijhu/toolnest/actions)
 [![python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![dependencies](https://img.shields.io/badge/runtime_dependencies-zero-brightgreen.svg)]()
 

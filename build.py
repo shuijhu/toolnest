@@ -95,6 +95,9 @@ SITE = {
         "footer": "3844426830",
     },
     "adsense": True,
+    # ↓↓ 公开源码仓库。E-E-A-T 的一条硬证据：读者可以自己看公式怎么写、
+    #    48 个算例怎么验的、每次改动改了什么。站上会给出外链。
+    "github": "https://github.com/shuijhu/toolnest",
     # ↓↓ 署名主体。Google 的 E-E-A-T 审核会问"这站背后是谁"。
     #    把这里换成真实姓名 + 头衔，页面署名、<meta name="author"> 和
     #    Article JSON-LD 的 author/reviewedBy 会一起跟着变。
@@ -298,6 +301,7 @@ def render_tokens(text: str) -> str:
         .replace("{{AUTHOR_TITLE_CLAUSE}}", clause)
         .replace("{{AUTHOR_DISPLAY}}", author_display())
         .replace("{{AUTHOR}}", SITE["author"])
+        .replace("{{GITHUB_URL}}", SITE["github"])
     )
 
 
@@ -519,6 +523,7 @@ def footer() -> str:
     )
     links += ('<a href="/sources/">Every source we cite</a>'
               '<a href="/updates/">What changed</a>'
+              '<a href="' + SITE["github"] + '" rel="noopener">Source code</a>'
               '<a href="/feed.xml">RSS feed</a>')
     cat_links = "".join(
         '<li><a href="' + CATEGORIES_CONTENT[cid]['path'] + '">'
@@ -2483,6 +2488,19 @@ def check() -> int:
                 target = DIST / href.strip("/") / "index.html"
             if not target.exists():
                 issues.append(f"{f.relative_to(DIST)}: 内链失效 {href}")
+
+    # ---- 公开源码外链：每页页脚都要链到 GitHub 仓库，信任页正文里还要再链一次
+    #      （E-E-A-T 的可核查证据：读者能自己去读公式、看提交历史）
+    gh = SITE["github"]
+    for f in sorted(DIST.rglob("index.html")):
+        if gh not in f.read_text(encoding="utf-8"):
+            issues.append(f"{f.relative_to(DIST).as_posix()}: 缺少指向公开源码仓库的外链 {gh}")
+    for rel in ("about", "editorial-policy", "how-we-build-tools"):
+        p = DIST / rel / "index.html"
+        if not p.exists():
+            continue
+        if p.read_text(encoding="utf-8").count(gh) < 2:
+            warnings.append(f"{rel}/: 正文里没有再链一次公开源码仓库（只有页脚那一条）")
 
     # ---- 内容深度 / E-E-A-T 专项检查（AdSense「低价值内容」整改项）
     guides = posts_of("guide")
