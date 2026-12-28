@@ -94,7 +94,11 @@ table { border-collapse: collapse; width: 100%; }
   border-bottom: 1px solid var(--line);
   padding: 62px 0 54px;
 }
-.hero-inner { max-width: 760px; }
+.hero-inner {
+  max-width: 1080px;
+  display: grid; gap: 34px 48px; align-items: center;
+  grid-template-columns: minmax(0, 1.55fr) minmax(258px, .85fr);
+}
 .hero-kicker {
   display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .04em;
   text-transform: uppercase; color: var(--brand-dark); background: #fff;
@@ -103,6 +107,30 @@ table { border-collapse: collapse; width: 100%; }
 .hero h1 { margin: 0 0 14px; }
 .hero-sub { font-size: 1.08rem; color: var(--ink-soft); max-width: 62ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+/* 首屏右栏：原来整块留白，现在放一张「站点到底提供什么」的说明卡 */
+.hero-card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg, 16px);
+  padding: 22px 24px; box-shadow: var(--shadow);
+}
+.hero-card-h {
+  font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 14px;
+}
+.hero-card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.hero-card-list li {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+  font-size: .92rem; color: var(--ink-soft); line-height: 1.45;
+}
+.hero-card-list b { color: var(--ink); font-weight: 600; }
+.hero-card-num {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  background: var(--brand-soft); color: var(--brand-dark); font-size: .8rem; font-weight: 700;
+}
+.hero-card-foot {
+  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line-soft);
+  font-size: .85rem; color: var(--muted);
+}
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -325,10 +353,17 @@ table { border-collapse: collapse; width: 100%; }
 }
 .article > table td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; }
 
-.faq { max-width: 74ch; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 26px; margin: 34px 0; }
+.faq { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 26px; margin: 34px 0; }
 .faq h2 { margin-top: 0; }
 .faq h3 { font-size: 1rem; margin: 18px 0 4px; }
 .faq p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+/* FAQ 以前是 74ch 的窄块，摆在 1040px 的容器里右边空一大片，看着像没排完。
+   现在整块铺满，问答分两列。 */
+.faq-items {
+  display: grid; gap: 0 38px; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr));
+}
+.faq-items > div:first-child h3 { margin-top: 14px; }
 
 .related { max-width: 74ch; margin-top: 34px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -378,6 +413,41 @@ table { border-collapse: collapse; width: 100%; }
   font-size: 0.9rem;
 }
 
+/* 分类总览页：7 个分类块竖着摞起来时，右边 400px 全空。
+   改成两列卡片，宽度用满，扫读也更快。 */
+.cat-grid {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  margin: 0 auto 34px;
+}
+.cat-grid .cat-block {
+  margin: 0; padding: 18px 20px; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.cat-grid .cat-title { font-size: 1.05rem; margin-bottom: 10px; align-items: flex-start; }
+.cat-grid .cat-meta { margin: 0; }
+
+/* 索引页末尾的补充说明：两栏排版，宽度用满 1040px */
+.prose-cols { column-count: 2; column-gap: 46px; max-width: none; }
+.prose-cols > h2 { break-after: avoid; }
+@media (max-width: 760px) {
+  .prose-cols { column-count: 1; }
+}
+
+/* 工具总览页：7 个分类块竖着摞起来时，一个分类只有 1—2 个计算器，
+   网格右边空一大块。改成两栏瀑布：分类块高度不同也能填满版面。 */
+.tool-groups { columns: 2; column-gap: 22px; margin: 0 auto 34px; }
+.tool-groups .cat-block {
+  break-inside: avoid; -webkit-column-break-inside: avoid;
+  margin: 0 0 18px; padding: 18px 20px; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.tool-groups .cat-title { font-size: 1.05rem; margin-bottom: 12px; align-items: flex-start; }
+.tool-groups .tool-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+@media (max-width: 900px) {
+  .tool-groups { columns: 1; }
+}
+
 /* ------------------------------------------------------------------ tabs */
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .tab {
@@ -389,6 +459,15 @@ table { border-collapse: collapse; width: 100%; }
 /* ------------------------------------------------------------------ ads */
 .ad-slot { display: block; min-height: 90px; margin: 26px 0; }
 .ad-slot--content { min-height: 180px; }
+/* AdSense 没有广告可填充时，会把 <ins> 撑到 280px，并打上 data-ad-status="unfilled"。
+   那 280px 加上外边距，就是每页标题上方多出来的一整块死白 —— 人工审核一眼就看出
+   页面没排好（我们量过：标题上方空了 386~435px）。这里用 AdSense 自己标的这个属性
+   把它塌掉：广告真填上时属性变成 "filled"，选择器不匹配，规则自动失效。
+   用 :has() 把外层 .ad-slot 的预留高度和上下外边距一起收掉。 */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  height: 0 !important; min-height: 0 !important; overflow: hidden;
+}
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { min-height: 0; margin: 0; }
 
 /* ---------------------------------------------------------------- footer */
 .site-footer { background: #fff; border-top: 1px solid var(--line); margin-top: 40px; }
@@ -415,7 +494,7 @@ table { border-collapse: collapse; width: 100%; }
 .byline-item { display: inline-flex; align-items: baseline; gap: 6px; }
 .byline-k {
   font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--muted);
+  color: var(--muted); white-space: nowrap;
 }
 .byline-note {
   margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.5;
@@ -423,21 +502,24 @@ table { border-collapse: collapse; width: 100%; }
 }
 
 .sources {
-  max-width: 74ch; margin: 34px 0 0; padding: 20px 22px;
+  margin: 34px 0 0; padding: 20px 22px;
   background: #fbfcfe; border: 1px solid var(--line); border-radius: var(--radius);
 }
 .sources h2 { margin: 0 0 8px; font-size: 1.02rem; }
-.sources-note { margin: 0 0 12px; font-size: .85rem; color: var(--muted); }
-.sources-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.sources-note { margin: 0 0 12px; font-size: .85rem; color: var(--muted); max-width: 80ch; }
+/* 出处列表铺满整行分两列 —— 原来 74ch 的一条窄柱，右侧 400px 一直空着。 */
+.sources-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 9px 32px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
 .sources-list li { margin: 0; font-size: .9rem; line-height: 1.5; }
 .sources-link { font-weight: 600; }
 .sources-meta { display: block; font-size: .8rem; color: var(--muted); }
-.sources-list--index { gap: 12px; }
+.sources-list--index { gap: 10px 32px; }
 .sources-list--index li {
   display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
-  padding-bottom: 10px; border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 0; border-bottom: 0;
 }
-.sources-list--index li:last-child { border-bottom: 0; padding-bottom: 0; }
 .sources-list--index .sources-meta { display: inline; }
 
 /* ---------------------------------------------------------------- byline */
@@ -455,9 +537,15 @@ table { border-collapse: collapse; width: 100%; }
 }
 .shot-frame img { display: block; width: 100%; height: auto; }
 .shot figcaption { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+.shot-link { display: block; }
+.shot-link:hover { text-decoration: none; }
+.shot-link:hover .shot-frame { border-color: var(--brand); }
+.shot-cta { font-weight: 600; white-space: nowrap; }
 /* 站点级示意图：整站风格的自绘图，宽度撑满但高度受限，避免在长文里占满屏 */
 .shot--diagram { margin: 0 0 30px; }
-.shot--diagram .shot-frame { background: var(--surface); }
+/* 图的背景色是 #f8fafc（tools/diagrams.py 里写死的 BG），框也用同一个色 ——
+   限高后 contain 会在左右留白，底色一致才看不出接缝。 */
+.shot--diagram .shot-frame { background: #f8fafc; }
 .shot--diagram .shot-frame img { width: 100%; height: auto; max-height: 620px; object-fit: contain; }
 .shot--diagram figcaption { font-size: .84rem; }
 
@@ -478,6 +566,80 @@ table { border-collapse: collapse; width: 100%; }
 .article-body table { display: block; overflow-x: auto; white-space: nowrap; }
 .article-body table td, .article-body table th { white-space: normal; min-width: 120px; }
 .article > .article-body { max-width: 74ch; }
+/* 站点级页面（法律页等）的正文现在也在 .article-main 里，
+   原来靠 `.article > p` 限宽，这条补上，别让正文拉成一整行。 */
+.article-main > p,
+.article-main > h2,
+.article-main > h3,
+.article-main > ul,
+.article-main > ol,
+.article-main > table,
+.article-main > blockquote { max-width: 74ch; }
+.article-main > ul, .article-main > ol { padding-left: 1.25em; margin: 0 0 1em; }
+.article-main > table { width: 100%; font-size: .92rem; margin: 0 0 1.2em; border-collapse: collapse; }
+
+/* 正文列里的工具截图：高的（invoice generator 1040x1241）在 670px 宽的正文列里
+   会撑到 800px 高，把整屏吃掉。改成「等比缩到限高内、居中」，两边留白由
+   .shot-frame 的底色补上 —— 截图完整可读，又不压过正文。 */
+.article-main .shot { margin: 0 0 26px; }
+.article-main .shot-frame { background: #fff; }
+.article-main .shot-frame img {
+  width: auto; max-width: 100%; max-height: 520px; height: auto; margin: 0 auto;
+}
+.article-main > table th {
+  text-align: left; background: #fff; border: 1px solid var(--line); padding: 8px 11px; font-size: .85rem;
+}
+.article-main > table td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; }
+
+/* ------------------------------------------------------------ 文章页两栏
+   正文列 + 右栏（出处 / FAQ / 相关阅读）。
+   以前正文、出处、FAQ 全是 640px 的窄块，摞在 1040px 的容器里，右边 400px
+   从头空到尾 —— 这正是人工审核看到的「页面没排好」。现在右栏有内容了。 */
+.article-layout {
+  display: grid; gap: 40px; align-items: start;
+  grid-template-columns: minmax(0, 1fr) 330px;
+}
+.article-main { min-width: 0; }
+.article-side {
+  position: sticky; top: 76px;
+  display: grid; gap: 20px;
+  max-height: calc(100vh - 96px); overflow-y: auto;
+  padding-right: 2px;
+}
+.article-side .sources,
+.article-side .faq,
+.article-side .related { margin: 0; }
+.article-side .faq { padding: 18px 20px; }
+.article-side .faq h2 { font-size: 1.18rem; margin: 0 0 6px; line-height: 1.25; }
+.article-side .faq h3 { font-size: .95rem; margin: 14px 0 3px; }
+.article-side .faq p { font-size: .89rem; }
+.article-side .faq-items { grid-template-columns: 1fr; gap: 0; }
+.article-side .sources { padding: 16px 18px; }
+.article-side .sources h2 { font-size: 1.1rem; margin: 0 0 6px; }
+.article-side .sources-list { grid-template-columns: 1fr; gap: 8px; }
+.article-side .related h2 { font-size: 1.02rem; margin: 0 0 10px; }
+.article-side .post-grid { grid-template-columns: 1fr; gap: 10px; }
+.article-side .post-card { padding: 12px 14px; }
+/* 索引页的出处块单独占一格，网格本身已经有 40px 的行距了，别再叠一层外边距 */
+.index-sources .sources { margin-top: 0; }
+/* 330px 的右栏里，署名条改成「标签 | 值」的两列网格：横向排会挤到换行 */
+.article-side .byline { padding: 12px 14px; }
+.article-side .byline-row {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 12px;
+  align-items: baseline;
+}
+.article-side .byline-item { display: contents; }
+.article-side .byline-item > * { min-width: 0; }
+
+@media (max-width: 1000px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .article-side {
+    position: static; max-height: none; overflow: visible; gap: 22px;
+  }
+  .article-side .faq-items { grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr)); }
+  .article-side .sources-list { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .article-side .post-grid { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+}
 
 /* ---------------------------------------------------------- 更新日志 /updates */
 .update-month { margin: 0 0 28px; }
@@ -508,6 +670,10 @@ table { border-collapse: collapse; width: 100%; }
 }
 
 /* ------------------------------------------------------------ responsive */
+@media (max-width: 980px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero-card { padding: 18px 20px; }
+}
 @media (max-width: 900px) {
   .tool > .tool-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }

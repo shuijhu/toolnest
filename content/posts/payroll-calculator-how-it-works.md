@@ -4,7 +4,7 @@ slug: payroll-calculator-how-it-works
 kind: tool
 category: career
 tools: payroll-calculator
-summary: The payroll calculator runs one subtraction: gross minus tax, Social Security and other deductions. Here is the exact arithmetic, every field, and where a flat rate drifts from a payslip.
+summary: The payroll calculator is gross minus tax and other deductions. Here is the exact arithmetic, every field, and where a flat rate drifts from a payslip.
 published: 2026-12-15
 updated: 2026-12-15
 ---

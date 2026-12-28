@@ -126,6 +126,15 @@ SITE = {
 # 每条都写当天真实发生的事；日期是「这件事做掉的那天」，不是排期。
 # --------------------------------------------------------------------------
 SITE_CHANGELOG: list[tuple[str, str, str | None]] = [
+    ("2026-12-28",
+     "Rebuilt the page layouts across the site. Long pages now read in two columns with the "
+     "sources, the author and the review date in view, every index page lists what it holds, "
+     "and the duplicate screenshots that made the tool pages look unfinished are gone.",
+     "/updates/"),
+    ("2026-12-19",
+     "Wrote a separate accuracy note for each of the sixteen calculators, so every tool says "
+     "plainly where its number stops being reliable.",
+     "/how-we-build-tools/"),
     ("2026-12-19",
      "Published the complete source of this site on GitHub — every formula, every worked "
      "example and every past change is readable, so the numbers here can be checked instead "
@@ -177,7 +186,7 @@ SITE_CHANGELOG: list[tuple[str, str, str | None]] = [
 #   · 一手出处：每页 3–4 条真实链接（全部取自全站已经引用过的链接，不新造域名）
 #   · 示意图：数字由 tools/diagrams.py 从 content/ 现场算出来，不是装饰图
 # --------------------------------------------------------------------------
-SITE_REVIEWED = "2026-12-19"
+SITE_REVIEWED = "2026-12-28"
 
 # 每页挂哪几条一手出处。链接全部来自 content/ 里已经实际用过的 URL，
 # 目的是让读者能自己去核对，而不是让搜索引擎看到一堆离站链接。
@@ -327,9 +336,9 @@ SITE_PAGE_SRC_HEADING: dict[str, str] = {
 }
 
 SITE_PAGE_SRC_NOTE: dict[str, str] = {
-    "/sources/": "The index above is only useful if you can check it. These three are the "
-                 "authorities we trust to confirm the standards and the time zone data behind "
-                 "most of what we cite.",
+    "/sources/": "An index is only useful if you can check it. These three are the authorities "
+                 "we trust to confirm the standards and the time zone data behind most of what "
+                 "we cite.",
 }
 
 SITE_PAGE_METHOD: dict[str, tuple[str, str]] = {
@@ -354,8 +363,8 @@ SITE_PAGE_NOTE: dict[str, str] = {
         "the live tool rather than written out by hand. If a formula is wrong, tell us and we "
         "will fix it and note the change on the updates page.",
     "/categories/": "The seven topics below are how we group the site's calculators and "
-        "articles. The counts are generated from the site itself rather than typed by hand, so "
-        "they always match what is actually published.",
+        "articles. The list is generated from the site itself rather than typed by hand, so it "
+        "always matches what is actually published.",
     "/guides/": "Each guide states its assumptions, shows the arithmetic, and links the "
         "calculator that lets you redo it with your own numbers. The figures were checked "
         "against the primary sources listed below and on each guide itself.",
@@ -1146,8 +1155,11 @@ def breadcrumb(items: list[tuple[str, str]]) -> str:
 def faq_block(faq: list[tuple[str, str]]) -> str:
     rows = []
     for q, a in faq:
-        rows.append(f"<h3>{esc(q)}</h3>\n<p>{a}</p>")
-    return '<section class="faq"><h2>Frequently asked questions</h2>\n' + "\n".join(rows) + "</section>"
+        rows.append(f'<div class="faq-item"><h3>{esc(q)}</h3>\n<p>{a}</p></div>')
+    return (
+        '<section class="faq"><h2>Frequently asked questions</h2>\n'
+        '<div class="faq-items">\n' + "\n".join(rows) + "\n</div></section>"
+    )
 
 
 def faq_jsonld(faq: list[tuple[str, str]]) -> dict:
@@ -1281,7 +1293,6 @@ def page_home() -> str:
     n_guides = len(posts_of("guide"))
     n_compares = len(posts_of("compare"))
     author_name = esc(author_display())
-    home_shot = tool_shot("freelance-rate-calculator", "Freelance Rate Calculator")
     jsonld = [
         {
             "@context": "https://schema.org",
@@ -1336,23 +1347,39 @@ def page_home() -> str:
     body = f"""
 <section class="hero">
   <div class="wrap hero-inner">
-    <p class="hero-kicker">100% browser-based · no signup · no data leaves your device</p>
-    <h1>Free tools for freelancers, agencies and small teams</h1>
-    <p class="hero-sub">{esc(SITE['description'])}</p>
-    <div class="hero-actions">
-      <a class="btn btn--primary" href="/tools/">Browse all {len(TOOLS)} tools</a>
-      <a class="btn btn--ghost" href="/guides/freelance-rate-guide/">Read the rate guide</a>
+    <div class="hero-copy">
+      <p class="hero-kicker">100% browser-based · no signup · no data leaves your device</p>
+      <h1>Free tools for freelancers, agencies and small teams</h1>
+      <p class="hero-sub">{esc(SITE['description'])}</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="/tools/">Browse all {len(TOOLS)} tools</a>
+        <a class="btn btn--ghost" href="/guides/freelance-rate-guide/">Read the rate guide</a>
+      </div>
     </div>
+    <aside class="hero-card">
+      <p class="hero-card-h">What every page here gives you</p>
+      <ul class="hero-card-list">
+        <li><span class="hero-card-num">1</span><span><b>Sources, not vibes.</b> Every formula
+          traces back to a tax authority, a statute or a published standard, and we link it at
+          the foot of the page.</span></li>
+        <li><span class="hero-card-num">2</span><span><b>The working, shown.</b> You see the
+          formula and not just the answer, so you can defend the number in front of a
+          client.</span></li>
+        <li><span class="hero-card-num">3</span><span><b>{len(TOOLS)} calculators,
+          {n_guides} guides, {n_compares} comparisons.</b> Free, no account, and nothing you
+          type is sent to a server.</span></li>
+      </ul>
+      <p class="hero-card-foot">Written and reviewed by <a href="/about/">the ToolNest team</a> ·
+        <a href="/sources/">every source we cite</a></p>
+    </aside>
   </div>
 </section>
 
-{page_trust("/")}
-
-{ad_block('top')}
-
 <section class="wrap section">
   <div class="section-head"><h2>What ToolNest actually is</h2></div>
-  <div class="prose">
+  <div class="article-layout">
+   <div class="article-main">
+   <div class="prose">
     <p>ToolNest is a small reference site with one job: take the arithmetic that freelancers,
     one-person agencies and small engineering teams get stuck on, turn it into a calculator that
     answers in about ten seconds, and then write down the reasoning behind the number so you can
@@ -1388,9 +1415,16 @@ def page_home() -> str:
     mistake, please <a href="/contact/">tell us</a> — we will fix it and update the review date on
     the page.</p>
   </div>
-</section>
+   </div>
+   <aside class="article-side">
+     {page_trust_side("/")}
+   </aside>
+  </div>
 
-{home_shot}
+  {diagram_figure("/")}
+
+  {ad_slot('top')}
+</section>
 
 <section class="wrap section">
   <div class="section-head">
@@ -1510,15 +1544,16 @@ def page_tools_index() -> str:
         },
     ]
     body = f"""
-{ad_block('top')}
 <section class="wrap section section--first">
-  <h1>All tools</h1>
-  <p class="lede">Everything on {esc(SITE['name'])} runs entirely in your browser. Pick a tool and
-  start calculating — no account, no upload, no limits.</p>
-  <p>Each calculator shows the formula it uses, so the number you take away is one you can
-  explain. The most popular ones are the <a href="/tools/invoice-generator/">invoice
-  generator</a>, the <a href="/tools/freelance-rate-calculator/">freelance rate calculator</a> and
-  the <a href="/tools/sla-uptime-calculator/">SLA uptime calculator</a> — but the
+  {index_top("/tools/",
+             "",
+             '<h1>All tools</h1>',
+             f'<p class="lede">Everything on {esc(SITE["name"])} runs entirely in your browser. '
+             'Pick a tool and start calculating — no account, no upload, no limits.</p>',
+             """<p>Each calculator shows the formula it uses, so the number you take away is one you
+  can explain. The most popular ones are the <a href="/tools/invoice-generator/">invoice
+  generator</a>, the <a href="/tools/freelance-rate-calculator/">freelance rate calculator</a>
+  and the <a href="/tools/sla-uptime-calculator/">SLA uptime calculator</a> — but the
   <a href="/tools/break-even-calculator/">break-even calculator</a> and the
   <a href="/tools/profit-margin-calculator/">margin calculator</a> are the ones that change how
   you price work.</p>
@@ -1526,10 +1561,11 @@ def page_tools_index() -> str:
     <label class="sr-only" for="tool-search">Search tools</label>
     <input id="tool-search" type="search" placeholder="Search tools (e.g. invoice, margin, SLA)…"
       autocomplete="off">
-  </div>
-  {page_trust("/tools/")}
+  </div>""")}
+  {ad_slot('top')}
 </section>
-<div class="wrap">{''.join(sections)}</div>
+<section class="wrap section">{diagram_figure("/tools/")}</section>
+<div class="wrap tool-groups">{''.join(sections)}</div>
 <section class="wrap section section--alt">
   <div class="section-head">
     <h2>How each tool works</h2>
@@ -1581,13 +1617,16 @@ def tool_shot(slug: str, name: str) -> str:
         return ""
     w, h = _png_size(path)
     return f"""<figure class="shot">
-  <div class="shot-frame">
-    <img src="{img}" width="{w}" height="{h}" loading="lazy" decoding="async"
-         alt="Screenshot of the {esc(name)} on ToolNest: the input fields on the left, the
-              calculated result and the formula on the right">
-  </div>
+  <a class="shot-link" href="/tools/{slug}/">
+    <div class="shot-frame">
+      <img src="{img}" width="{w}" height="{h}" loading="lazy" decoding="async"
+           alt="Screenshot of the {esc(name)} on ToolNest: the input fields on the left, the
+                calculated result and the formula on the right">
+    </div>
+  </a>
   <figcaption>What the {esc(name.lower())} looks like — inputs on the left, the working and the
-  result on the right. Every number is calculated in your browser.</figcaption>
+   result on the right. Every number is calculated in your browser.
+   <a class="shot-cta" href="/tools/{slug}/">Open the {esc(name.lower())} →</a></figcaption>
 </figure>"""
 
 
@@ -1692,7 +1731,6 @@ def page_tool(t: dict) -> str:
         faq_jsonld(t["faq"]),
     ]
     body = f"""
-{ad_block('top')}
 <article class="wrap page">
   {breadcrumb([("Home", "/"), ("Tools", "/tools/"), (t["name"], f"/tools/{t['slug']}/")])}
   <header class="page-head">
@@ -1700,7 +1738,7 @@ def page_tool(t: dict) -> str:
     <h1>{esc(t['name'])}</h1>
     <p class="lede">{esc(t['description'])}</p>
     <p class="post-meta">Free, no sign-up · no data leaves your browser</p>
-    {tool_byline(reviewed, note=(
+  {tool_byline(reviewed, note=(
         "The formula behind the " + t["name"].lower() + " is written out step by step on the "
         "<a href=\"/how-we-build-tools/\">methodology page</a>, and every figure below was "
         "recomputed by hand from the sources listed on this page."))}
@@ -1708,9 +1746,9 @@ def page_tool(t: dict) -> str:
 
   {tool_html}
 
-  {tool_shot(t['slug'], t['name'])}
+  {ad_slot('top')}
 
-  {ad_block('content')}
+  {ad_slot('content')}
 
   <section class="prose">
     <h2>How to use the {esc(t['name'].lower())}</h2>
@@ -1797,7 +1835,6 @@ def page_article(a: dict, kind: str) -> str:
         jsonld.append(faq_jsonld(faq))
     faq_html = faq_block(faq) if faq else ""
     body = f"""
-{ad_block('top')}
 <article class="wrap page article">
   {breadcrumb(crumbs)}
   <header class="page-head">
@@ -1807,9 +1844,11 @@ def page_article(a: dict, kind: str) -> str:
     <p class="post-meta">{a.get('reading_time', '7 min read')} · Updated {a.get('updated', 'November 2026')}</p>
   </header>
 
+  {ad_slot('top')}
+
   {a['body']}
 
-  {ad_block('content')}
+  {ad_slot('content')}
 
   {faq_html}
 
@@ -1844,15 +1883,22 @@ def page_legal(p: dict) -> str:
         breadcrumb_jsonld(crumbs),
     ]
     body = f"""
-{ad_block('top')}
 <article class="wrap page article legal">
   {breadcrumb(crumbs)}
   <header class="page-head">
     <h1>{esc(p['title'])}</h1>
     <p class="post-meta">Last updated {p.get('updated', 'November 2026')}</p>
   </header>
-  {page_trust(path)}
-  {render_tokens(p['body'])}
+  {ad_slot('top')}
+  <div class="article-layout">
+    <div class="article-main">
+      {diagram_figure(path)}
+      {render_tokens(p['body'])}
+    </div>
+    <aside class="article-side">
+      {page_trust_side(path)}
+    </aside>
+  </div>
 </article>
 """
     return head(title, desc, path, jsonld) + body + footer()
@@ -1976,12 +2022,12 @@ someone else.</p>
         },
     ]
     body = f"""
-{ad_block('top')}
 <section class="wrap section section--first">
   {breadcrumb([("Home", "/"), (title, path)])}
   <h1>{esc(title)}</h1>
   <p class="lede">{esc(desc)}</p>
   {intro}
+  {ad_slot('top')}
 </section>
 <section class="wrap section section--alt">
   <div class="post-grid">{cards}</div>
@@ -2138,6 +2184,63 @@ def page_trust(path: str) -> str:
     return "\n".join(p for p in parts if p)
 
 
+def page_trust_side(path: str) -> str:
+    """站点级页面右栏用的那部分：署名条 + 一手出处。
+
+    示意图不放右栏 —— 那些图是宽的流程图，压到 330px 宽就看不清了，
+    所以它留在正文列（见 page_legal）。
+    """
+    parts = [site_byline(path)]
+    sources = page_sources_block(path)
+    if sources:
+        parts.append(sources)
+    return "\n".join(p for p in parts if p)
+
+
+def page_sources_block(path: str) -> str:
+    """站点级页面的一手出处块，可以单独放进正文列。
+
+    正文列内容短的页面（/guides/、/compare/、/categories/）把出处放在正文列，
+    右栏只留署名条 —— 否则右栏比正文高出一大截，中间留一块空白。
+    """
+    sources = SITE_PAGE_SOURCES.get(path)
+    if not sources:
+        return ""
+    return sources_block(
+        sources,
+        heading=SITE_PAGE_SRC_HEADING.get(path, "Primary references used on this page"),
+        note=SITE_PAGE_SRC_NOTE.get(path),
+    )
+
+
+def index_top(path: str, crumbs: str, title_html: str, lede_html: str,
+              main_extra: str = "") -> str:
+    """索引页开头的两栏：标题和导语在左，署名卡在右。
+
+    之前标题和导语是整行排的，右上角空出 400px —— 人工审核扫一眼就看出
+    「这页没排完」。现在右栏从第一行就有内容，而且署名卡是 sticky 的，
+    往下读的时候一直在视野里。
+
+    一手出处块单独放在 .index-sources 里，而不是塞在 .article-main 末尾：
+    这样窄屏单栏排下来是「标题 → 署名 → 出处」，署名紧跟着标题，
+    而不是被推到页面很下面。
+    """
+    sources = page_sources_block(path)
+    sources_html = f'<div class="index-sources">{sources}</div>' if sources else ""
+    return f"""
+<div class="article-layout">
+  <div class="article-main">
+    {crumbs}
+    {title_html}
+    {lede_html}
+    {main_extra}
+  </div>
+  <aside class="article-side">{site_byline(path)}</aside>
+  {sources_html}
+</div>
+"""
+
+
 def post_card(p: dict) -> str:
     path = post_path(p)
     cat = CAT_LABEL.get(p["category"], "Guide")
@@ -2231,7 +2334,6 @@ def page_post(p: dict) -> str:
     faq_html = faq_block(p["faq"]) if p["faq"] else ""
     sources_html = sources_block(p["sources"])
     body = f"""
-{ad_block('top')}
 <article class="wrap page article post">
   {breadcrumb(crumbs)}
   <header class="page-head">
@@ -2241,24 +2343,32 @@ def page_post(p: dict) -> str:
     {byline_block(p)}
   </header>
 
-  {shot_html}
+  {ad_slot('top')}
 
-  <div class="prose article-body">
-    {render_tokens(p['body'])}
+  <div class="article-layout">
+    <div class="article-main">
+      {shot_html}
+
+      <div class="prose article-body">
+        {render_tokens(p['body'])}
+      </div>
+
+      {ad_slot('content')}
+    </div>
+
+    <aside class="article-side">
+      {sources_html}
+
+      {faq_html}
+
+      {f'''<section class="related">
+        <h2>Try the tools</h2>
+        <div class="chip-row">{chips}</div>
+      </section>''' if chips else ""}
+
+      {related_posts(p)}
+    </aside>
   </div>
-
-  {ad_block('content')}
-
-  {sources_html}
-
-  {faq_html}
-
-  {f'''<section class="related">
-    <h2>Try the tools</h2>
-    <div class="chip-row">{chips}</div>
-  </section>''' if chips else ""}
-
-  {related_posts(p)}
 </article>
 """
     return (
@@ -2315,13 +2425,16 @@ def page_posts_index(kind: str, title: str, desc: str, path: str, intro: str,
         },
     ]
     body = f"""
-{ad_block('top')}
 <section class="wrap section section--first">
-  {breadcrumb([("Home", "/"), (title, path)])}
-  <h1>{esc(title)}</h1>
-  <p class="lede">{esc(desc)}</p>
-  {intro}
-  {page_trust(path)}
+  {index_top(path,
+             breadcrumb([("Home", "/"), (title, path)]),
+             f'<h1>{esc(title)}</h1>',
+             f'<p class="lede">{esc(desc)}</p>',
+             f'<div class="prose">{intro}</div>')}
+  {ad_slot('top')}
+</section>
+<section class="wrap section">
+  {diagram_figure(path)}
 </section>
 <section class="wrap section section--alt">
   <div class="section-head">
@@ -2330,7 +2443,7 @@ def page_posts_index(kind: str, title: str, desc: str, path: str, intro: str,
   <div class="post-grid">{cards}</div>
 </section>
 <section class="wrap section">
-  <div class="prose">{extra}</div>
+  <div class="prose prose-cols">{extra}</div>
 </section>
 """
     return head(f"{title} — {SITE['name']}", desc, path, jsonld) + body + footer()
@@ -2354,19 +2467,15 @@ def page_sources() -> str:
             f'{esc(entry["label"])}</a><span class="sources-meta">cited in {links}</span></li>'
         )
     body = f"""
-{ad_block('top')}
 <article class="wrap page article">
-  {breadcrumb([("Home", "/"), ("Sources", "/sources/")])}
-  <header class="page-head">
-    <span class="page-kicker">Transparency</span>
-    <h1>Every source cited on ToolNest</h1>
-    <p class="lede">Each of the {len(order)} sources below was read and used directly — for a tax
-    threshold, a definition, an API behaviour or a reliability practice. Nothing here is a
-    placeholder or a link we did not use.</p>
-  </header>
-  {page_trust("/sources/")}
-
-  <div class="prose">
+  {index_top("/sources/",
+             breadcrumb([("Home", "/"), ("Sources", "/sources/")]),
+             """<span class="page-kicker">Transparency</span>
+    <h1>Every source cited on ToolNest</h1>""",
+             f'<p class="lede">Each of the {len(order)} sources below was read and used directly '
+             '— for a tax threshold, a definition, an API behaviour or a reliability practice. '
+             'Nothing here is a placeholder or a link we did not use.</p>',
+             """<div class="prose">
     <p>When a page on this site states a figure — a tax bracket, a payment-terms practice, an
     availability target, an HTTP status code — it comes from one of these sources. We link them
     rather than paraphrasing from memory, so you can check the claim yourself. Where a source is
@@ -2375,12 +2484,14 @@ def page_sources() -> str:
     <p>Our <a href="/editorial-policy/">editorial policy</a> explains how these sources are
     chosen, how a figure gets checked before publication, and what happens when a source
     changes.</p>
-  </div>
+  </div>""")}
+  {ad_slot('top')}
 
   <section class="sources">
     <h2>Source index</h2>
     <ul class="sources-list sources-list--index">{''.join(rows)}</ul>
   </section>
+  {diagram_figure("/sources/")}
 </article>
 """
     jsonld = [
@@ -2446,19 +2557,15 @@ def page_updates() -> str:
     )
 
     body = f"""
-{ad_block('top')}
 <article class="wrap page article">
-  {breadcrumb([("Home", "/"), ("Updates", "/updates/")])}
-  <header class="page-head">
-    <span class="page-kicker">Changelog</span>
-    <h1>What changed on ToolNest</h1>
-    <p class="lede">Every change to this site, newest first: the articles we publish, the pages
-    we revise, and the work we do on the site itself. The article list is generated from the
-    dates in each page, so it cannot drift away from the content itself.</p>
-  </header>
-  {page_trust("/updates/")}
-
-  <div class="prose">
+  {index_top("/updates/",
+             breadcrumb([("Home", "/"), ("Updates", "/updates/")]),
+             """<span class="page-kicker">Changelog</span>
+    <h1>What changed on ToolNest</h1>""",
+             """<p class="lede">Every change to this site, newest first: the articles we publish,
+    the pages we revise, and the work we do on the site itself. The article list is generated
+    from the dates in each page, so it cannot drift away from the content itself.</p>""",
+             """<div class="prose">
     <p>ToolNest is edited continuously: a figure changes when its source changes, a tool gains
     an input, an article gets a worked example that did not exist before. Rather than a static
     "last updated" badge that quietly goes stale, every change to every page is listed here with
@@ -2469,7 +2576,8 @@ def page_updates() -> str:
     quietly editing the text.</p>
     <p>Our <a href="/editorial-policy/">editorial policy</a> sets out what we publish, what we
     refuse to publish, and how a page moves from draft to live.</p>
-  </div>
+  </div>""")}
+  {ad_slot('top')}
 
   <section class="update-month">
     <h2>Changes to the site itself</h2>
@@ -2609,7 +2717,6 @@ def page_category(cid: str) -> str:
     ]
 
     body = f"""
-{ad_block('top')}
 <article class="wrap page">
   {breadcrumb([("Home", "/"), ("Categories", "/categories/"), (label, path)])}
   <header class="page-head">
@@ -2625,6 +2732,8 @@ def page_category(cid: str) -> str:
     {c['intro']}
   </section>
 
+  {ad_slot('top')}
+
   {shot}
 
   {byline}
@@ -2635,7 +2744,7 @@ def page_category(cid: str) -> str:
     <div class="tool-grid">{cards}</div>
   </section>
 
-  {ad_block('content')}
+  {ad_slot('content')}
 
   <section class="related">
     <h2>Guides and comparisons in this category</h2>
@@ -2676,14 +2785,14 @@ def page_categories_index() -> str:
             "url": base + c["path"],
         })
         blocks.append(
-            f"""<section class="cat-block">
+            f"""<article class="cat-block">
   <h2 class="cat-title"><span aria-hidden="true">{icon}</span>
     <a href="{c['path']}">{esc(c['title'])}</a>
-    <span class="cat-count">{len(tools)}</span></h2>
+    </h2>
   <p>{esc(c['lede'])}</p>
   <p class="cat-meta">{len(tools)} calculator{'s' if len(tools) != 1 else ''} ·
     {len(posts)} guide{'s' if len(posts) != 1 else ''} and comparison{'s' if len(posts) != 1 else ''}</p>
-</section>"""
+</article>"""
         )
     jsonld = [
         webpage_jsonld(
@@ -2710,16 +2819,14 @@ def page_categories_index() -> str:
         },
     ]
     body = f"""
-{ad_block('top')}
 <section class="wrap section section--first">
-  <h1>Calculator categories</h1>
-  <p class="lede">Every free calculator on {esc(SITE['name'])}, grouped by what you are trying to
-  work out. Each category page explains the arithmetic behind the tools, not just the links to
-  them.</p>
-</section>
-
-<div class="wrap section">
-  <div class="prose">
+  {index_top("/categories/",
+             "",
+             '<h1>Calculator categories</h1>',
+             f'<p class="lede">Every free calculator on {esc(SITE["name"])}, grouped by what you '
+             'are trying to work out. Each category page explains the arithmetic behind the '
+             'tools, not just the links to them.</p>',
+             """<div class="prose">
     <p>These categories are not a filing system that happened to fall out of the site - they are
     the order in which people actually arrive here. Someone searching for an invoice tool is not
     looking for a spreadsheet tool that happens to be nearby, and someone trying to work out what
@@ -2734,13 +2841,14 @@ def page_categories_index() -> str:
     <p>The pages are written and checked the same way as the rest of the site. Each one names its
     sources, carries the date it was last reviewed, and links to the guides that go deeper on the
     same subject. If a number on one of these pages looks wrong, tell us and we will fix it.</p>
-  </div>
-</div>
+  </div>""")}
+  {ad_slot('top')}
+</section>
 
-<div class="wrap">
-  {page_trust("/categories/")}
+<div class="wrap section">
+  {diagram_figure("/categories/")}
 </div>
-<div class="wrap">{''.join(blocks)}</div>
+<div class="wrap cat-grid">{''.join(blocks)}</div>
 <section class="wrap section section--alt">
   <div class="section-head"><h2>Or browse everything</h2></div>
   <p class="lede">All {len(TOOLS)} calculators in one list, with a walkthrough for each one.</p>
