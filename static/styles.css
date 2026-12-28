@@ -55,6 +55,11 @@ code {
 table { border-collapse: collapse; width: 100%; }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+/* 再声明一次（写成 .wrap.wrap，特异性更高）：任何给 .wrap 元素加的
+   `padding` 简写都会顺手清掉这 20px 的左右留白，窄屏上正文会贴到屏幕边。
+   .page / .section / .footer-grid / .footer-bottom 这几个都踩过这个坑，
+   现在既把它们的 padding 改成 padding-block，也在这里加一道保险。 */
+.wrap.wrap { padding-inline: 20px; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -145,9 +150,9 @@ table { border-collapse: collapse; width: 100%; }
 .btn--small { padding: 7px 12px; font-size: .85rem; background: #fff; color: var(--ink); border-color: var(--line); }
 
 /* --------------------------------------------------------------- sections */
-.section { padding: 46px 0; }
+.section { padding-block: 46px; }
 .section--alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.section--first { padding-bottom: 22px; }
+.section--first { padding-block-end: 22px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .section-head h2 { margin: 0; }
 .section-more { font-size: .92rem; font-weight: 600; }
@@ -471,14 +476,14 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 
 /* ---------------------------------------------------------------- footer */
 .site-footer { background: #fff; border-top: 1px solid var(--line); margin-top: 40px; }
-.footer-grid { display: grid; gap: 30px; grid-template-columns: 1.6fr 1fr 1fr; padding: 40px 0 26px; }
+.footer-grid { display: grid; gap: 30px; grid-template-columns: 1.6fr 1fr 1fr; padding-block: 40px 26px; }
 .brand--footer { margin-bottom: 10px; }
 .footer-blurb { font-size: .9rem; color: var(--muted); max-width: 40ch; margin: 0; }
 .footer-h { font-size: .76rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 12px; }
 .footer-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .footer-links--tools { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 .footer-links a { font-size: .9rem; color: var(--ink-soft); }
-.footer-bottom { border-top: 1px solid var(--line-soft); padding: 18px 0 30px; }
+.footer-bottom { border-top: 1px solid var(--line-soft); padding-block: 18px 30px; }
 .footer-bottom p { font-size: .84rem; color: var(--muted); margin: 0 0 6px; }
 .footer-note { max-width: 80ch; }
 
@@ -683,7 +688,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   .header-inner { height: auto; min-height: 56px; padding-block: 9px; }
   .brand-text { display: none; }
   .hero { padding: 44px 0 38px; }
-  .section { padding: 34px 0; }
+  .section { padding-block: 34px; }
   .tool { padding: 16px; }
   .inv-meta { flex-direction: column; gap: 6px; }
   .footer-grid { grid-template-columns: 1fr; gap: 22px; }

@@ -9,3 +9,4 @@ _*.py
 .env
 static/google*.html
 .gh_token.tmp
+_preview/
